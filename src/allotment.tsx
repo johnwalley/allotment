@@ -447,9 +447,8 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           }
         }
 
-        if (enter.length > 0 || exit.length > 0) {
-          previousKeys.current = keys;
-        }
+        // The split view now matches keys, including after a pure reorder
+        previousKeys.current = keys;
       }
     }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
 
