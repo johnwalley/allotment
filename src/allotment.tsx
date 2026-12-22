@@ -447,7 +447,7 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           }
         }
 
-        if (enter.length > 0 || exit.length > 0) {
+        if (enter.length > 0 || exit.some(Boolean)) {
           previousKeys.current = keys;
         }
       }
