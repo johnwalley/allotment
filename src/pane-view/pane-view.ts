@@ -63,32 +63,7 @@ export class PaneView implements View {
   }
 
   set preferredSize(preferredSize: number | string | undefined) {
-    if (typeof preferredSize === "number") {
-      this.layoutStrategy = new PixelLayout(preferredSize);
-    } else if (typeof preferredSize === "string") {
-      const trimmedPreferredSize = preferredSize.trim();
-
-      if (endsWith(trimmedPreferredSize, "%")) {
-        const proportion = Number(trimmedPreferredSize.slice(0, -1)) / 100;
-
-        this.layoutStrategy = new ProportionLayout(
-          proportion,
-          this.layoutService,
-        );
-      } else if (endsWith(trimmedPreferredSize, "px")) {
-        const pixels = Number(trimmedPreferredSize.slice(0, -2)) / 100;
-
-        this.layoutStrategy = new PixelLayout(pixels);
-      } else if (typeof Number.parseFloat(trimmedPreferredSize) === "number") {
-        const number = Number.parseFloat(trimmedPreferredSize);
-
-        this.layoutStrategy = new PixelLayout(number);
-      } else {
-        this.layoutStrategy = new NullLayout();
-      }
-    } else {
-      this.layoutStrategy = new NullLayout();
-    }
+    this.layoutStrategy = createLayout(preferredSize, this.layoutService);
   }
 
   constructor(layoutService: LayoutService, options: PaneViewOptions) {
@@ -103,32 +78,10 @@ export class PaneView implements View {
         ? options.maximumSize
         : Number.POSITIVE_INFINITY;
 
-    if (typeof options.preferredSize === "number") {
-      this.layoutStrategy = new PixelLayout(options.preferredSize);
-    } else if (typeof options.preferredSize === "string") {
-      const preferredSize = options.preferredSize.trim();
-
-      if (endsWith(preferredSize, "%")) {
-        const proportion = Number(preferredSize.slice(0, -1)) / 100;
-
-        this.layoutStrategy = new ProportionLayout(
-          proportion,
-          this.layoutService,
-        );
-      } else if (endsWith(preferredSize, "px")) {
-        const pixels = Number(preferredSize.slice(0, -2));
-
-        this.layoutStrategy = new PixelLayout(pixels);
-      } else if (typeof Number.parseFloat(preferredSize) === "number") {
-        const number = Number.parseFloat(preferredSize);
-
-        this.layoutStrategy = new PixelLayout(number);
-      } else {
-        this.layoutStrategy = new NullLayout();
-      }
-    } else {
-      this.layoutStrategy = new NullLayout();
-    }
+    this.layoutStrategy = createLayout(
+      options.preferredSize,
+      this.layoutService,
+    );
 
     this.priority = options.priority ?? LayoutPriority.Normal;
 
@@ -136,4 +89,42 @@ export class PaneView implements View {
   }
 
   layout(_size: number): void {}
+}
+
+// Parses a `preferredSize` option into a layout strategy. Shared by the
+// constructor and the `preferredSize` setter so the two cannot drift apart
+// (the setter once divided "px" values by 100, #908).
+function createLayout(
+  preferredSize: number | string | undefined,
+  layoutService: LayoutService,
+): Layout {
+  if (typeof preferredSize === "number") {
+    return new PixelLayout(preferredSize);
+  }
+
+  if (typeof preferredSize === "string") {
+    const trimmed = preferredSize.trim();
+
+    if (endsWith(trimmed, "%")) {
+      const proportion = Number(trimmed.slice(0, -1)) / 100;
+
+      return new ProportionLayout(proportion, layoutService);
+    }
+
+    if (endsWith(trimmed, "px")) {
+      const pixels = Number(trimmed.slice(0, -2));
+
+      if (!Number.isNaN(pixels)) {
+        return new PixelLayout(pixels);
+      }
+    }
+
+    const number = Number.parseFloat(trimmed);
+
+    if (!Number.isNaN(number)) {
+      return new PixelLayout(number);
+    }
+  }
+
+  return new NullLayout();
 }
