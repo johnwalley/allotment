@@ -63,32 +63,32 @@ export class PaneView implements View {
   }
 
   set preferredSize(preferredSize: number | string | undefined) {
-    if (typeof preferredSize === "number") {
-      this.layoutStrategy = new PixelLayout(preferredSize);
-    } else if (typeof preferredSize === "string") {
-      const trimmedPreferredSize = preferredSize.trim();
+    this.layoutStrategy = this.createLayout(preferredSize);
+  }
 
-      if (endsWith(trimmedPreferredSize, "%")) {
-        const proportion = Number(trimmedPreferredSize.slice(0, -1)) / 100;
+  private createLayout(preferredSize: number | string | undefined): Layout {
+    let size = preferredSize;
+    let isPercent = false;
 
-        this.layoutStrategy = new ProportionLayout(
-          proportion,
-          this.layoutService,
-        );
-      } else if (endsWith(trimmedPreferredSize, "px")) {
-        const pixels = Number(trimmedPreferredSize.slice(0, -2)) / 100;
+    if (typeof size === "string") {
+      const value = size.trim();
+      isPercent = endsWith(value, "%");
+      const amount = value.replace(/(px|%)$/, "");
 
-        this.layoutStrategy = new PixelLayout(pixels);
-      } else if (typeof Number.parseFloat(trimmedPreferredSize) === "number") {
-        const number = Number.parseFloat(trimmedPreferredSize);
-
-        this.layoutStrategy = new PixelLayout(number);
-      } else {
-        this.layoutStrategy = new NullLayout();
+      if (!amount) {
+        return new NullLayout();
       }
-    } else {
-      this.layoutStrategy = new NullLayout();
+
+      size = Number(amount);
     }
+
+    if (size === undefined || !Number.isFinite(size)) {
+      return new NullLayout();
+    }
+
+    return isPercent
+      ? new ProportionLayout(size / 100, this.layoutService)
+      : new PixelLayout(size);
   }
 
   constructor(layoutService: LayoutService, options: PaneViewOptions) {
@@ -103,32 +103,7 @@ export class PaneView implements View {
         ? options.maximumSize
         : Number.POSITIVE_INFINITY;
 
-    if (typeof options.preferredSize === "number") {
-      this.layoutStrategy = new PixelLayout(options.preferredSize);
-    } else if (typeof options.preferredSize === "string") {
-      const preferredSize = options.preferredSize.trim();
-
-      if (endsWith(preferredSize, "%")) {
-        const proportion = Number(preferredSize.slice(0, -1)) / 100;
-
-        this.layoutStrategy = new ProportionLayout(
-          proportion,
-          this.layoutService,
-        );
-      } else if (endsWith(preferredSize, "px")) {
-        const pixels = Number(preferredSize.slice(0, -2));
-
-        this.layoutStrategy = new PixelLayout(pixels);
-      } else if (typeof Number.parseFloat(preferredSize) === "number") {
-        const number = Number.parseFloat(preferredSize);
-
-        this.layoutStrategy = new PixelLayout(number);
-      } else {
-        this.layoutStrategy = new NullLayout();
-      }
-    } else {
-      this.layoutStrategy = new NullLayout();
-    }
+    this.layoutStrategy = this.createLayout(options.preferredSize);
 
     this.priority = options.priority ?? LayoutPriority.Normal;
 
