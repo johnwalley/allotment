@@ -74,6 +74,9 @@ export interface HorizontalSashLayoutProvider extends SashLayoutProvider {
   getHorizontalSashWidth?(sash: Sash): number;
 }
 
+/** How long after a wheel event scrolling still counts as the user's, in ms. */
+const WHEEL_SCROLL_DURATION = 500;
+
 /**
  * The {@link Sash} is the UI component which allows the user to resize other
  * components. It's usually an invisible horizontal or vertical line which, when
@@ -221,14 +224,49 @@ export class Sash extends EventEmitter implements Disposable {
     const pointerId = event.pointerId;
     this.el.setPointerCapture(pointerId);
 
+    // Client coordinates don't include document scrolling. Add back scrolling
+    // done with the wheel or trackpad, so that the sash stays on the pointer.
+    // Leave out scrolling caused by the resize itself, which would feed back
+    // into the drag.
+    const userScroll = { x: 0, y: 0 };
+    let lastScrollX = window.scrollX;
+    let lastScrollY = window.scrollY;
+    let lastWheelTime = -Infinity;
+
+    const trackScroll = () => {
+      const { scrollX, scrollY } = window;
+
+      if (performance.now() - lastWheelTime < WHEEL_SCROLL_DURATION) {
+        const root = document.documentElement;
+
+        // A page that got shorter forces the scroll position back. Measure
+        // from the forced position, so that only the user's part is counted.
+        userScroll.x +=
+          scrollX - Math.min(lastScrollX, root.scrollWidth - root.clientWidth);
+        userScroll.y +=
+          scrollY -
+          Math.min(lastScrollY, root.scrollHeight - root.clientHeight);
+      }
+
+      lastScrollX = scrollX;
+      lastScrollY = scrollY;
+    };
+
+    const onWheel = () => {
+      // Set this first: the page may have scrolled before the event arrives
+      lastWheelTime = performance.now();
+      trackScroll();
+    };
+
     const onPointerMove = (event: PointerEvent) => {
       event.preventDefault();
+      trackScroll();
 
       const moveEvent: SashEvent = {
         startX,
-        currentX: event.clientX,
+        currentX: event.clientX + userScroll.x,
         startY,
-        currentY: event.clientY,
+        currentY: event.clientY + userScroll.y,
       };
 
       this.emit("change", moveEvent);
@@ -243,6 +281,8 @@ export class Sash extends EventEmitter implements Disposable {
     // if an "end" listener throws.
     const finish = (): void => {
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("scroll", trackScroll);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", finish);
 
@@ -261,6 +301,8 @@ export class Sash extends EventEmitter implements Disposable {
     this.finishDrag = finish;
 
     window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("scroll", trackScroll);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", finish);
   };
