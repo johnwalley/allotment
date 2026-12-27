@@ -59,6 +59,7 @@
     "@babel/preset-env": "7.29.7",
     "@babel/preset-react": "7.29.7",
     "@babel/preset-typescript": "7.29.7",
+    "@playwright/test": "1.66.1",
     "@rollup/plugin-babel": "7.1.0",
     "@rollup/plugin-commonjs": "29.0.3",
     "@rollup/plugin-node-resolve": "16.0.3",
@@ -115,6 +116,7 @@
     "build-types": "tsc",
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
-    "test": "jest"
+    "test": "jest",
+    "test:e2e": "tsc -p e2e && playwright test"
   }
 }
