@@ -10,7 +10,7 @@ Open an [issue](https://github.com/johnwalley/allotment/issues). For bugs, a min
 
 ## Development setup
 
-You'll need Node.js 20 or 22 (the versions tested in CI).
+You'll need Node.js 24 (the version tested in CI).
 
 ```sh
 git clone https://github.com/johnwalley/allotment.git
