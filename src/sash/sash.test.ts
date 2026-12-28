@@ -129,6 +129,127 @@ describe("Sash", () => {
     sash.dispose();
   });
 
+  describe("when the document scrolls during a drag", () => {
+    const viewportSize = 600;
+    const root = document.documentElement;
+    let page: { size: number; scroll: number };
+
+    const mocked: [object, string, () => number][] = [
+      [window, "scrollX", () => page.scroll],
+      [window, "scrollY", () => page.scroll],
+      [root, "scrollWidth", () => page.size],
+      [root, "scrollHeight", () => page.size],
+      [root, "clientWidth", () => viewportSize],
+      [root, "clientHeight", () => viewportSize],
+    ];
+    const originals = mocked.map(([target, property]) =>
+      Object.getOwnPropertyDescriptor(target, property),
+    );
+
+    beforeEach(() => {
+      page = { size: 2000, scroll: 100 };
+
+      mocked.forEach(([target, property, get]) =>
+        Object.defineProperty(target, property, { configurable: true, get }),
+      );
+    });
+
+    afterEach(() => {
+      mocked.forEach(([target, property], index) => {
+        const original = originals[index];
+
+        if (original) {
+          Object.defineProperty(target, property, original);
+        } else {
+          Reflect.deleteProperty(target, property);
+        }
+      });
+    });
+
+    function pointerEvent(type: string, position: number) {
+      const event = new MouseEvent(type, {
+        clientX: position,
+        clientY: position,
+        bubbles: true,
+      });
+
+      // jsdom doesn't include the scroll offset in page coordinates
+      Object.defineProperties(event, {
+        pageX: { value: position + page.scroll },
+        pageY: { value: position + page.scroll },
+      });
+
+      return event;
+    }
+
+    function startDrag() {
+      const { sash, el } = createSash();
+      const onChange = jest.fn();
+      sash.on("change", onChange);
+      el.dispatchEvent(pointerEvent("pointerdown", 200));
+
+      const moveTo = (position: number) => {
+        window.dispatchEvent(pointerEvent("pointermove", position));
+        const { startX, currentX, startY, currentY } =
+          onChange.mock.lastCall![0];
+
+        return { x: currentX - startX, y: currentY - startY };
+      };
+
+      return { sash, moveTo };
+    }
+
+    test("ignores scrolling caused by the resize", () => {
+      page = { size: 1000, scroll: 400 };
+      const { sash, moveTo } = startDrag();
+
+      page = { size: 970, scroll: 370 };
+      window.dispatchEvent(new Event("scroll"));
+
+      expect(moveTo(199)).toEqual({ x: -1, y: -1 });
+
+      sash.dispose();
+    });
+
+    test("follows scrolling done with the wheel", () => {
+      const { sash, moveTo } = startDrag();
+
+      window.dispatchEvent(new WheelEvent("wheel"));
+      page.scroll += 40;
+      window.dispatchEvent(new Event("scroll"));
+
+      expect(moveTo(201)).toEqual({ x: 41, y: 41 });
+
+      sash.dispose();
+    });
+
+    test("follows wheel scrolling that happens before the wheel event", () => {
+      const { sash, moveTo } = startDrag();
+
+      page.scroll += 40;
+      window.dispatchEvent(new WheelEvent("wheel"));
+
+      expect(moveTo(201)).toEqual({ x: 41, y: 41 });
+
+      sash.dispose();
+    });
+
+    test("ignores the page getting shorter just after wheel scrolling", () => {
+      page = { size: 1000, scroll: 360 };
+      const { sash, moveTo } = startDrag();
+
+      window.dispatchEvent(new WheelEvent("wheel"));
+      page.scroll = 400;
+      window.dispatchEvent(new Event("scroll"));
+      page = { size: 970, scroll: 370 };
+      window.dispatchEvent(new Event("scroll"));
+
+      expect(moveTo(199)).toEqual({ x: 39, y: 39 });
+
+      sash.dispose();
+    });
+  });
+
   test("dispose unsubscribes from global sash size changes", () => {
     const sashes = Array.from({ length: 5 }, () => createSash());
 

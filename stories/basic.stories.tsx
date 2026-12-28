@@ -1,6 +1,6 @@
-import { Meta, Story } from "@storybook/react";
+import { Meta, StoryFn } from "@storybook/react-webpack5";
 import { debounce } from "lodash";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useResizeObserver } from "usehooks-ts";
 
 import {
@@ -18,7 +18,7 @@ export default {
   Component: Allotment,
 } as Meta;
 
-export const Simple: Story = () => (
+export const Simple: StoryFn = () => (
   <div className={styles.container}>
     <Allotment vertical>
       <Content />
@@ -27,7 +27,7 @@ export const Simple: Story = () => (
   </div>
 );
 
-const Template: Story<AllotmentProps & { numViews: number }> = ({
+const Template: StoryFn<AllotmentProps & { numViews: number }> = ({
   numViews,
   ...args
 }) => {
@@ -56,7 +56,7 @@ Horizontal.args = {
   vertical: false,
 };
 
-export const PersistSizes: Story<{ numViews: number; vertical: boolean }> = ({
+export const PersistSizes: StoryFn<{ numViews: number; vertical: boolean }> = ({
   numViews,
   vertical,
 }) => {
@@ -106,7 +106,7 @@ PersistSizes.args = {
   vertical: true,
 };
 
-export const Nested: Story = () => {
+export const Nested: StoryFn = () => {
   return (
     <div className={styles.container} style={{ minHeight: 200, minWidth: 200 }}>
       <Allotment minSize={100}>
@@ -132,7 +132,7 @@ export const Nested: Story = () => {
 };
 Nested.args = {};
 
-export const Closable: Story = () => {
+export const Closable: StoryFn = () => {
   const [panes, setPanes] = useState([0, 1, 2]);
 
   return (
@@ -182,7 +182,7 @@ export const Closable: Story = () => {
 };
 Closable.args = {};
 
-export const Reset: Story<AllotmentProps> = (args) => {
+export const Reset: StoryFn<AllotmentProps> = (args) => {
   const ref = useRef<AllotmentHandle>(null!);
 
   return (
@@ -207,7 +207,7 @@ export const Reset: Story<AllotmentProps> = (args) => {
 };
 Reset.args = {};
 
-export const CustomReset: Story<AllotmentProps> = (args) => {
+export const CustomReset: StoryFn<AllotmentProps> = (args) => {
   const ref = useRef<AllotmentHandle>(null!);
 
   return (
@@ -238,7 +238,7 @@ export const CustomReset: Story<AllotmentProps> = (args) => {
 };
 CustomReset.args = {};
 
-export const Resize: Story<AllotmentProps> = (args) => {
+export const Resize: StoryFn<AllotmentProps> = (args) => {
   const defaultSizes = [60, 40];
   const [sizes, setSizes] = useState(defaultSizes);
   const ref = useRef<AllotmentHandle>(null!);
@@ -275,7 +275,7 @@ Resize.args = {
   maxSize: Number.POSITIVE_INFINITY,
 };
 
-export const DefaultSize: Story<AllotmentProps> = (args) => {
+export const DefaultSize: StoryFn<AllotmentProps> = (args) => {
   return (
     <div className={styles.container}>
       <Allotment {...args}>
@@ -289,7 +289,7 @@ DefaultSize.args = {
   defaultSizes: [200, 400],
 };
 
-export const ConfigureSash: Story = ({ sashSize, ...args }) => {
+export const ConfigureSash: StoryFn = ({ sashSize, ...args }) => {
   useEffect(() => {
     setSashSize(sashSize);
   }, [sashSize]);
@@ -307,7 +307,7 @@ ConfigureSash.args = {
   sashSize: 4,
 };
 
-export const PaneClassName: Story = (args) => {
+export const PaneClassName: StoryFn = (args) => {
   return (
     <div className={styles.container}>
       <Allotment {...args}>
@@ -322,7 +322,7 @@ export const PaneClassName: Story = (args) => {
   );
 };
 
-export const Visible: Story<AllotmentProps> = (args) => {
+export const Visible: StoryFn<AllotmentProps> = (args) => {
   const [visible, setVisible] = useState(true);
 
   return (
@@ -355,7 +355,7 @@ export const Visible: Story<AllotmentProps> = (args) => {
 };
 Visible.args = {};
 
-export const VisibleWithAnimation: Story<AllotmentProps> = (args) => {
+export const VisibleWithAnimation: StoryFn<AllotmentProps> = (args) => {
   const [visible, setVisible] = useState(true);
 
   return (
@@ -391,7 +391,7 @@ export const VisibleWithAnimation: Story<AllotmentProps> = (args) => {
 };
 VisibleWithAnimation.args = {};
 
-export const OnReset: Story = (args) => {
+export const OnReset: StoryFn = (args) => {
   const ref = useRef<AllotmentHandle>(null!);
 
   const handleReset = () => {
@@ -409,7 +409,7 @@ export const OnReset: Story = (args) => {
 };
 OnReset.args = {};
 
-export const FixedSize: Story = (args) => {
+export const FixedSize: StoryFn = (args) => {
   return (
     <div className={styles.container}>
       <Allotment>
@@ -423,7 +423,7 @@ export const FixedSize: Story = (args) => {
 };
 FixedSize.args = {};
 
-export const PreferredSize: Story = (args) => {
+export const PreferredSize: StoryFn = (args) => {
   const ref = useRef<AllotmentHandle>(null!);
   const [preferredSize, setPreferredSize] = useState(100);
 
@@ -465,7 +465,7 @@ export const PreferredSize: Story = (args) => {
 };
 PreferredSize.args = {};
 
-export const NoSeparator: Story = ({ separator }) => (
+export const NoSeparator: StoryFn = ({ separator }) => (
   <div className={styles.container}>
     <Allotment vertical separator={separator}>
       <Content />
@@ -477,7 +477,7 @@ NoSeparator.args = {
   separator: false,
 };
 
-export const MeasureSize: Story = () => {
+export const MeasureSize: StoryFn = () => {
   const [count, setCount] = useState(0);
 
   const containerRef = useRef(null!);
@@ -528,3 +528,50 @@ export const MeasureSize: Story = () => {
   );
 };
 Nested.args = {};
+
+function useManualSuspense() {
+  const [suspend, setSuspend] = useState(false);
+
+  const triggerSuspense = (ms: number = 1000) => {
+    setSuspend(true);
+    setTimeout(() => setSuspend(false), ms);
+  };
+
+  if (suspend) {
+    throw new Promise(() => {});
+  }
+
+  return triggerSuspense;
+}
+
+const Wrapper = ({ children }: { children?: React.ReactNode }) => {
+  const triggerSuspense = useManualSuspense();
+
+  return (
+    <div>
+      <button
+        className={styles.button}
+        type="button"
+        onClick={() => triggerSuspense()}
+      >
+        Trigger Suspense
+      </button>
+      {children}
+    </div>
+  );
+};
+
+export const WithSuspense: StoryFn = () => {
+  return (
+    <Suspense fallback={"loading..."}>
+      <Wrapper>
+        <div className={styles.container}>
+          <Allotment vertical>
+            <Content />
+            <Content />
+          </Allotment>
+        </div>
+      </Wrapper>
+    </Suspense>
+  );
+};

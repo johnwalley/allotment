@@ -91,8 +91,11 @@ export interface SplitViewDescriptor {
     /** Whether the {@link View view} is visible. */
     visible?: boolean;
 
-    /** The size of the {@link View view}. */
-    size: number;
+    /**
+     * The size of the {@link View view}, or {@link Sizing.Invisible} if it's
+     * hidden.
+     */
+    size: number | InvisibleSizing;
 
     container: HTMLElement;
     view: View;
@@ -623,29 +626,28 @@ export class SplitView extends EventEmitter implements Disposable {
    * @param to The target index.
    */
   public moveView(container: HTMLElement, from: number, to: number): void {
-    const cachedVisibleSize = this.getViewCachedVisibleSize(from);
-
-    const sizing =
-      typeof cachedVisibleSize === "undefined"
-        ? this.getViewSize(from)
-        : Sizing.Invisible(cachedVisibleSize);
-
+    const sizing = this.getViewSizing(from);
     const view = this.removeView(from);
     this.addView(container, view, sizing, to);
   }
 
   /**
-   * Returns the {@link View view}'s size previously to being hidden.
+   * Returns what to pass to {@link SplitView.addView addView} to add the
+   * {@link View view} again as it is now. This is its size, or if it's hidden,
+   * its size before that.
    *
    * @param index The {@link View view} index.
    */
-  private getViewCachedVisibleSize(index: number): number | undefined {
+  public getViewSizing(index: number): number | InvisibleSizing {
     if (index < 0 || index >= this.viewItems.length) {
       throw new Error("Index out of bounds");
     }
 
-    const viewItem = this.viewItems[index];
-    return viewItem.cachedVisibleSize;
+    const { cachedVisibleSize, size } = this.viewItems[index];
+
+    return cachedVisibleSize === undefined
+      ? size
+      : Sizing.Invisible(cachedVisibleSize);
   }
 
   /**
@@ -724,7 +726,9 @@ export class SplitView extends EventEmitter implements Disposable {
   }
 
   public resizeViews(sizes: number[]): void {
-    for (let index = 0; index < sizes.length; index++) {
+    const count = Math.min(sizes.length, this.viewItems.length);
+
+    for (let index = 0; index < count; index++) {
       const item = this.viewItems[index];
       let size = sizes[index];
 

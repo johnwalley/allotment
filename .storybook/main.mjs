@@ -1,20 +1,12 @@
-const path = require("path");
+import { fileURLToPath } from "node:url";
 
-module.exports = {
-  stories: [
-    "../stories/**/*.stories.mdx",
-    "../stories/**/*.stories.@(js|jsx|ts|tsx)",
-  ],
+/** @type {import("@storybook/react-webpack5").StorybookConfig} */
+export default {
+  stories: ["../stories/**/*.stories.@(js|jsx|ts|tsx)"],
 
-  addons: [
-    "@storybook/addon-links",
-    "@storybook/addon-essentials",
-    "storybook-dark-mode",
-  ],
+  addons: ["@storybook/addon-webpack5-compiler-swc"],
 
-  features: {
-    postcss: false,
-  },
+  storySorts: [{ order: ["Basic", "Advanced"] }],
 
   framework: {
     name: "@storybook/react-webpack5",
@@ -47,8 +39,8 @@ module.exports = {
     newConfig.module.rules.push({
       test: /\.module\.css$/,
       include: [
-        path.resolve(__dirname, "../src/"),
-        path.resolve(__dirname, "../stories/"),
+        fileURLToPath(new URL("../src/", import.meta.url)),
+        fileURLToPath(new URL("../stories/", import.meta.url)),
       ],
       use: [
         "style-loader",
@@ -56,16 +48,15 @@ module.exports = {
           loader: "css-loader",
           options: {
             importLoaders: 1,
-            modules: true,
+            modules: {
+              namedExport: false,
+              exportLocalsConvention: "as-is",
+            },
           },
         },
       ],
     });
 
     return newConfig;
-  },
-
-  docs: {
-    autodocs: false,
   },
 };

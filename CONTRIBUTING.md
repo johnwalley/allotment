@@ -10,7 +10,7 @@ Open an [issue](https://github.com/johnwalley/allotment/issues). For bugs, a min
 
 ## Development setup
 
-You'll need Node.js 20 or 22 (the versions tested in CI).
+You'll need Node.js 24 (the version tested in CI).
 
 ```sh
 git clone https://github.com/johnwalley/allotment.git
@@ -24,10 +24,20 @@ npm install
 | :------------------------ | :------------------------------------------------------ |
 | `npm run storybook`       | Start Storybook at http://localhost:6006 to try changes |
 | `npm test`                | Run the Jest test suite                                 |
+| `npm run test:e2e`        | Run the browser tests                                   |
 | `npm run build`           | Build the library and type declarations into `dist/`    |
 | `npm run build-storybook` | Build a static version of Storybook                     |
 
 Storybook is the quickest way to develop and check a change. Stories live in `stories/`, and adding one for new behaviour is encouraged.
+
+### Browser tests
+
+Jest runs in jsdom, which has no layout or scrolling. Tests that depend on either, such as dragging a sash and checking the pane sizes, are in `e2e/` and run in Chromium with [Playwright](https://playwright.dev/). Install the browser once before running them:
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
 
 ### Documentation site
 
@@ -39,13 +49,13 @@ npm install
 npm start
 ```
 
-If your change affects the API, please update both `README.md` and the relevant page in `website/docs/`.
+If your change affects the API, please update the relevant page in `website/docs/`.
 
 ## Pull requests
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change, adding or updating tests where it makes sense.
-3. Check that `npm run build` and `npm test` pass. CI runs both on every pull request.
+3. Check that `npm run build`, `npm test` and `npm run test:e2e` pass. CI runs all three on every pull request.
 4. Open a pull request describing the change and the motivation for it.
 
 A pre-commit hook formats staged files with Prettier and runs ESLint on TypeScript files.
