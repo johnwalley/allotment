@@ -35,9 +35,4 @@ export default defineConfig([
   },
   prettier,
   storybook.configs["flat/recommended"],
-  {
-    // Storybook 7's framework packages don't export the story types
-    files: ["**/*.stories.tsx"],
-    rules: { "storybook/no-renderer-packages": "off" },
-  },
 ]);
