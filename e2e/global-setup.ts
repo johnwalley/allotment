@@ -30,7 +30,15 @@ export default async function globalSetup() {
           test: /\.css$/,
           use: [
             "style-loader",
-            { loader: "css-loader", options: { modules: true } },
+            {
+              loader: "css-loader",
+              options: {
+                modules: {
+                  namedExport: false,
+                  exportLocalsConvention: "as-is",
+                },
+              },
+            },
           ],
         },
       ],
