@@ -19,6 +19,19 @@ describe("PaneView preferredSize", () => {
     expect(pane.preferredSize).toBe(300);
   });
 
+  test("treats percentages as having no preferred size before measurement", () => {
+    const unmeasured = new LayoutService();
+    const pane = new PaneView(unmeasured, {
+      element: document.createElement("div"),
+      preferredSize: "50%",
+    });
+
+    expect(pane.preferredSize).toBeUndefined();
+
+    unmeasured.setSize(400);
+    expect(pane.preferredSize).toBe(200);
+  });
+
   test("resolves percentages against the current container size", () => {
     layout.setSize(400);
     const pane = createPane("25%");
