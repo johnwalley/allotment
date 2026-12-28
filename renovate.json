@@ -1,5 +1,10 @@
 {
   "extends": ["config:js-lib"],
+  "lockFileMaintenance": {
+    "description": "Refresh indirect dependencies weekly. No PR limit, so other open Renovate PRs can't block it",
+    "enabled": true,
+    "prConcurrentLimit": 0
+  },
   "packageRules": [
     {
       "description": "The docs site isn't part of the published package, so its updates shouldn't trigger a release",
