@@ -22,7 +22,7 @@ export const EditorGroupContainer = ({
               styles.iconLabel,
               document.icon === "ts"
                 ? styles.typescriptReactFileIcon
-                : styles.cssLangFileIcon
+                : styles.cssLangFileIcon,
             )}
           >
             <div className={styles.iconLabelContainer}>
@@ -33,7 +33,7 @@ export const EditorGroupContainer = ({
             <a
               className={classNames(
                 "codicon codicon-close",
-                styles.actionLabel
+                styles.actionLabel,
               )}
               role="button"
               title="Close (⌘W)"
@@ -42,7 +42,7 @@ export const EditorGroupContainer = ({
             <a
               className={classNames(
                 "codicon codicon-split-horizontal",
-                styles.actionLabel
+                styles.actionLabel,
               )}
               role="button"
               title="Split Editor Right (⌘\)

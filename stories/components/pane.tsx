@@ -15,7 +15,7 @@ export const Pane = ({ children, expanded, title }: PaneProps) => {
         <div
           className={classNames(
             "codicon",
-            expanded ? "codicon-chevron-down" : "codicon-chevron-up"
+            expanded ? "codicon-chevron-down" : "codicon-chevron-up",
           )}
         ></div>
         <h3 className={styles.title}>{title}</h3>

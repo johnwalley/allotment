@@ -111,6 +111,8 @@
     "build": "rollup -c && npm run build-types",
     "build-storybook": "storybook build",
     "build-types": "tsc",
+    "format:check": "prettier --check src stories e2e",
+    "lint": "eslint --max-warnings 0 src stories e2e",
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "test": "jest",

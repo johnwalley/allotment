@@ -44,7 +44,7 @@ export const Sidebar = ({
                     <a
                       className={classNames(
                         "codicon codicon-close",
-                        styles.actionLabel
+                        styles.actionLabel,
                       )}
                       role="button"
                       title="Close Editor (⌘W)"

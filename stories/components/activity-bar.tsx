@@ -25,7 +25,7 @@ export const ActivityBar = ({ checked, items, onClick }: ActivityBarProps) => {
               <a
                 className={classNames(
                   `codicon codicon-${item}`,
-                  styles.actionLabel
+                  styles.actionLabel,
                 )}
                 onClick={() => {
                   onClick(index);
