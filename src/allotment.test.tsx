@@ -257,4 +257,81 @@ describe("Allotment", () => {
     expect(panes).toHaveLength(3);
     expect(panes[2].style.width).toBe("0px");
   });
+
+  test("reset() uses an equal share after preferredSize is removed", () => {
+    const ref = React.createRef<AllotmentHandle>();
+
+    const render = (preferredSize?: number | string) =>
+      act(() => {
+        root.render(
+          <Allotment ref={ref} defaultSizes={[300, 300]}>
+            <Allotment.Pane key="a" preferredSize={preferredSize}>
+              <div />
+            </Allotment.Pane>
+            <Allotment.Pane key="b">
+              <div />
+            </Allotment.Pane>
+          </Allotment>,
+        );
+      });
+
+    render(125);
+    resize(600, 400);
+
+    render(undefined);
+
+    act(() => {
+      ref.current!.reset();
+    });
+
+    const panes = container.querySelectorAll<HTMLElement>(".split-view-view");
+    expect(panes[0].style.width).toBe("300px");
+    expect(panes[1].style.width).toBe("300px");
+  });
+
+  test("reset() reflects preferredSize unit changes between percentage and pixels", () => {
+    const ref = React.createRef<AllotmentHandle>();
+
+    const render = (preferredSize: number | string) =>
+      act(() => {
+        root.render(
+          <Allotment ref={ref} defaultSizes={[200, 200]}>
+            <Allotment.Pane key="a" preferredSize={preferredSize}>
+              <div />
+            </Allotment.Pane>
+            <Allotment.Pane key="b">
+              <div />
+            </Allotment.Pane>
+          </Allotment>,
+        );
+      });
+
+    // Percentage -> equivalent pixels in 400px container, then grow to 600px
+    render("50%");
+    resize(400, 400);
+
+    render(200);
+    resize(600, 400);
+
+    act(() => {
+      ref.current!.reset();
+    });
+
+    let panes = container.querySelectorAll<HTMLElement>(".split-view-view");
+    expect(panes[0].style.width).toBe("200px");
+    expect(panes[1].style.width).toBe("400px");
+
+    // Pixels -> equivalent percentage in 400px container, then grow to 600px
+    resize(400, 400);
+    render("50%");
+    resize(600, 400);
+
+    act(() => {
+      ref.current!.reset();
+    });
+
+    panes = container.querySelectorAll<HTMLElement>(".split-view-view");
+    expect(panes[0].style.width).toBe("300px");
+    expect(panes[1].style.width).toBe("300px");
+  });
 });
