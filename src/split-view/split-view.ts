@@ -69,6 +69,13 @@ export interface SplitViewDescriptor {
   size: number;
 
   /**
+   * The share of the space of each {@link View view}, from
+   * {@link SplitView.getProportions getProportions}. Worked out from the sizes
+   * if it's not set.
+   */
+  proportions?: number[];
+
+  /**
    * Descriptors for each {@link View view}.
    */
   views: {
@@ -412,7 +419,12 @@ export class SplitView extends EventEmitter implements Disposable {
 
       // Initialize content size and proportions for first layout
       this.contentSize = this.viewItems.reduce((r, i) => r + i.size, 0);
-      this.saveProportions();
+
+      if (this.proportionalLayout && options.descriptor.proportions) {
+        this.proportions = options.descriptor.proportions;
+      } else {
+        this.saveProportions();
+      }
     }
   }
 
@@ -604,6 +616,14 @@ export class SplitView extends EventEmitter implements Disposable {
     return cachedVisibleSize === undefined
       ? size
       : Sizing.Invisible(cachedVisibleSize);
+  }
+
+  /**
+   * Returns the share of the space of each {@link View view}. A view that is
+   * held at its minimum or maximum size can have a different share than its size.
+   */
+  public getProportions(): number[] | undefined {
+    return this.proportions;
   }
 
   /**

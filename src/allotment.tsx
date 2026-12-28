@@ -271,6 +271,7 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
             size: previousSplitView
               ? layoutService.current.getSize()
               : defaultSizes!.reduce((a, b) => a + b, 0),
+            proportions: previousSplitView?.getProportions(),
             views: views.current.map((view, index) => ({
               // A pane that was removed while suspended has no element. The
               // effect below removes its view.
