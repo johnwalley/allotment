@@ -59,50 +59,6 @@
   height: var(--sash-size);
 }
 
-.sash:not(.disabled) > .orthogonal-drag-handle {
-  content: " ";
-  height: calc(var(--sash-size) * 2);
-  width: calc(var(--sash-size) * 2);
-  z-index: 100;
-  display: block;
-  cursor: all-scroll;
-  position: absolute;
-}
-
-.sash.horizontal.orthogonal-edge-north:not(.disabled)
-  > .orthogonal-drag-handle.start,
-.sash.horizontal.orthogonal-edge-south:not(.disabled)
-  > .orthogonal-drag-handle.end {
-  cursor: nwse-resize;
-}
-
-.sash.horizontal.orthogonal-edge-north:not(.disabled)
-  > .orthogonal-drag-handle.end,
-.sash.horizontal.orthogonal-edge-south:not(.disabled)
-  > .orthogonal-drag-handle.start {
-  cursor: nesw-resize;
-}
-
-.sash.vertical > .orthogonal-drag-handle.start {
-  left: calc(var(--sash-size) * -0.5);
-  top: calc(var(--sash-size) * -1);
-}
-
-.sash.vertical > .orthogonal-drag-handle.end {
-  left: calc(var(--sash-size) * -0.5);
-  bottom: calc(var(--sash-size) * -1);
-}
-
-.sash.horizontal > .orthogonal-drag-handle.start {
-  top: calc(var(--sash-size) * -0.5);
-  left: calc(var(--sash-size) * -1);
-}
-
-.sash.horizontal > .orthogonal-drag-handle.end {
-  top: calc(var(--sash-size) * -0.5);
-  right: calc(var(--sash-size) * -1);
-}
-
 .sash:before {
   content: "";
   pointer-events: none;

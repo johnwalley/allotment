@@ -17,10 +17,6 @@
   width: 100%;
 }
 
-.splitView > .sashContainer > .sash {
-  pointer-events: auto;
-}
-
 .splitView > .splitViewContainer {
   /* Shows that this stylesheet has loaded. See helpers/check-styles.ts */
   --allotment-styles: loaded;
