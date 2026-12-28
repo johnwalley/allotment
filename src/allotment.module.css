@@ -17,10 +17,6 @@
   width: 100%;
 }
 
-.splitView > .sashContainer > .sash {
-  pointer-events: auto;
-}
-
 .splitView > .splitViewContainer {
   height: 100%;
   position: relative;
