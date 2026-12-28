@@ -157,12 +157,15 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
   ) => {
     const containerRef = useRef<HTMLDivElement>(null!);
     const previousKeys = useRef<string[]>([]);
+    /** The `visible` prop last applied to each view in the split view */
+    const previousVisible = useRef<(boolean | undefined)[]>([]);
     const splitViewPropsRef = useRef(new Map<React.Key, PaneProps>());
     const splitViewRef = useRef<SplitView | null>(null);
     const splitViewViewRef = useRef(new Map<React.Key, HTMLElement>());
     const layoutService = useRef<LayoutService>(new LayoutService());
     const views = useRef<PaneView[]>([]);
     const onResetRef = useRef(onReset);
+    const onVisibleChangeRef = useRef(onVisibleChange);
 
     const [dimensionsInitialized, setDimensionsInitialized] = useState(false);
 
@@ -224,6 +227,9 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
         previousKeys.current = childrenArray.map(
           (child) => child.key as string,
         );
+        previousVisible.current = previousKeys.current.map(
+          (key) => splitViewPropsRef.current.get(key)?.visible,
+        );
       }
 
       const options: SplitViewOptions = {
@@ -277,21 +283,27 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       });
 
       splitViewRef.current.on("sashchange", (_index: number) => {
-        if (onVisibleChange && splitViewRef.current) {
-          const keys = childrenArray.map((child) => child.key as string);
+        const changes: { index: number; visible: boolean }[] = [];
 
-          for (let index = 0; index < keys.length; index++) {
-            const props = splitViewPropsRef.current.get(keys[index]);
+        // Compare with what was last applied to the split view. The latest props
+        // may be from a render that is still being applied, as removing a pane
+        // ends any drag in progress
+        previousVisible.current.forEach((previous, index) => {
+          if (previous !== undefined && splitViewRef.current) {
+            const visible = splitViewRef.current.isViewVisible(index);
 
-            if (props?.visible !== undefined) {
-              if (props.visible !== splitViewRef.current.isViewVisible(index)) {
-                onVisibleChange(
-                  index,
-                  splitViewRef.current.isViewVisible(index),
-                );
-              }
+            if (previous !== visible) {
+              changes.push({ index, visible });
             }
           }
+        });
+
+        // The callback may synchronously add or remove panes, so work out all
+        // the changes first, and report them to the handler from the same render
+        const handler = onVisibleChangeRef.current;
+
+        for (const { index, visible } of changes) {
+          handler?.(index, visible);
         }
       });
 
@@ -456,30 +468,25 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
 
         // The split view now matches keys, including after a pure reorder
         previousKeys.current = keys;
+        previousVisible.current = keys.map(
+          (key) => splitViewPropsRef.current.get(key)?.visible,
+        );
       }
     }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
 
-    useEffect(() => {
+    // Keep the callbacks up to date. This has to come after the effect above:
+    // removing a pane ends any drag in progress, which should call the callbacks
+    // from the render that the panes being dragged belong to.
+    useIsomorphicLayoutEffect(() => {
+      onResetRef.current = onReset;
+      onVisibleChangeRef.current = onVisibleChange;
+
       if (splitViewRef.current) {
         splitViewRef.current.onDidChange = onChange;
-      }
-    }, [onChange]);
-
-    useEffect(() => {
-      if (splitViewRef.current) {
         splitViewRef.current.onDidDragStart = onDragStart;
-      }
-    }, [onDragStart]);
-
-    useEffect(() => {
-      if (splitViewRef.current) {
         splitViewRef.current.onDidDragEnd = onDragEnd;
       }
-    }, [onDragEnd]);
-
-    useEffect(() => {
-      onResetRef.current = onReset;
-    }, [onReset]);
+    }, [onChange, onDragEnd, onDragStart, onReset, onVisibleChange]);
 
     useResizeObserver({
       ref: containerRef,
