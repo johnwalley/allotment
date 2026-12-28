@@ -1,6 +1,6 @@
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import React, { useState } from "react";
+import React, { type ReactElement, useState } from "react";
 
 import styles from "./HomepageProps.module.css";
 
@@ -192,7 +192,7 @@ function PropTable({
   );
 }
 
-export default function HomepageProps(): JSX.Element {
+export default function HomepageProps(): ReactElement {
   const [expanded, setExpanded] = useState(false);
   const hidden = GROUPS.reduce(
     (count, group) => count + Math.max(group.props.length - COLLAPSED_ROWS, 0),
