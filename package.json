@@ -114,6 +114,7 @@
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "test": "jest",
-    "test:e2e": "tsc -p e2e && playwright test"
+    "test:e2e": "tsc -p e2e && playwright test",
+    "test:package": "tsc -p package-test && playwright test -c package-test"
   }
 }

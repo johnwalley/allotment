@@ -25,6 +25,7 @@ npm install
 | `npm run storybook`       | Start Storybook at http://localhost:6006 to try changes |
 | `npm test`                | Run the Jest test suite                                 |
 | `npm run test:e2e`        | Run the browser tests                                   |
+| `npm run test:package`    | Test the packed library, after a build                  |
 | `npm run build`           | Build the library and type declarations into `dist/`    |
 | `npm run build-storybook` | Build a static version of Storybook                     |
 
@@ -37,6 +38,15 @@ Jest runs in jsdom, which has no layout or scrolling. Tests that depend on eithe
 ```sh
 npx playwright install chromium
 npm run test:e2e
+```
+
+### Package tests
+
+`package-test/` installs the packed library in a small app, then checks in Chromium that it renders and that a sash can be dragged. CI runs it on React 17, 18 and 19. Build the library first, and set `REACT_VERSION` to choose the version (19 by default):
+
+```sh
+npm run build
+REACT_VERSION=17 npm run test:package
 ```
 
 ### Documentation site
