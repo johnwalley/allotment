@@ -1,6 +1,7 @@
 ---
 id: getting-started
 title: Getting started
+description: Install Allotment, import its stylesheet and build your first resizable split panes in React.
 ---
 
 Allotment is available as an [npm package](https://www.npmjs.com/package/allotment).

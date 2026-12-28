@@ -1,6 +1,7 @@
 ---
 id: faq
 title: FAQ
+description: Fixes for common problems with Allotment, such as panes not showing, and its known limitations.
 ---
 
 Below are some of the most frequently asked questions on how to use Allotment.
@@ -36,7 +37,7 @@ Wrap the content in a `div` that fills the pane and has `overflow: auto`. See [S
 
 ### How do I use Allotment with Next.js?
 
-Render it on the client only. See [Server rendering and Next.js](server-rendering.md).
+Use it in a Client Component, a file starting with `"use client"`. See [Server rendering and Next.js](server-rendering.md).
 
 ### How do I prevent a pane from being resized?
 
@@ -57,6 +58,10 @@ Minimum and maximum sizes always win. If the container is too small for every pa
 ### How do I add a gap between panes, or a handle to the sash?
 
 Both can be done with CSS. See [Gaps between panes](styling.md#gaps-between-panes) and [Sash handles](styling.md#sash-handles).
+
+### How do I change the resize cursor?
+
+Set `cursor` on the sash with CSS. It needs `!important`. See [Resize cursor](styling.md#resize-cursor).
 
 ### The panes flash at the wrong size when they first appear
 

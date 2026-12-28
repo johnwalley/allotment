@@ -1,6 +1,7 @@
 ---
 id: styling
 title: Styling
+description: Change the colours, sash size, resize cursor, handles and gaps of Allotment with CSS variables and class names.
 ---
 
 # Styling
@@ -92,6 +93,42 @@ function SashSize() {
     </>
   );
 }
+```
+
+## Resize cursor
+
+The cursor over a sash depends on the platform, the direction of the split, and whether a pane is at its minimum or maximum size. To use your own, set `cursor` on the sash. Allotment's own rules are more specific than a single class name, so you need `!important`.
+
+```css
+.sash-vertical {
+  cursor: grab !important;
+}
+
+.sash-horizontal {
+  cursor: grab !important;
+}
+```
+
+The sash keeps the pointer while it's dragged, so to change the cursor during a drag, style `.sash-active`. Hover over the sash here, then drag it:
+
+```tsx live
+<>
+  <style>{`
+    .with-cursor .sash {
+      cursor: grab !important;
+    }
+
+    .with-cursor .sash-active {
+      cursor: grabbing !important;
+    }
+  `}</style>
+  <div style={{ height: 300 }}>
+    <Allotment className="with-cursor">
+      <div className="demo-pane">One</div>
+      <div className="demo-pane">Two</div>
+    </Allotment>
+  </div>
+</>
 ```
 
 ## Class names
@@ -198,6 +235,6 @@ To leave a gap between panes, like `gap` in CSS grid, turn off the separator and
 </>
 ```
 
-The selectors only match panes that are visible, so a hidden pane doesn't leave a gap of its own. If the first or last pane is hidden, the pane next to it keeps its padding at the edge. They they use `>` so that nested `Allotment` components aren't affected. For `vertical` panes, pad the top and bottom instead.
+The selectors only match panes that are visible, so a hidden pane doesn't leave a gap of its own. If the first or last pane is hidden, the pane next to it keeps its padding at the edge. They use `>` so that nested `Allotment` components aren't affected. For `vertical` panes, pad the top and bottom instead.
 
 [Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--configure-sash)

@@ -41,6 +41,43 @@
   width: 100%;
 }
 
+/* Props tables in the API reference. The type goes under the name so that the
+   table fits on a phone. */
+.api-table table {
+  display: table;
+  width: 100%;
+}
+
+.api-table th {
+  text-align: left;
+}
+
+.api-table td {
+  vertical-align: top;
+}
+
+.api-table td:first-child br + code {
+  background: none;
+  border: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.75rem;
+  padding: 0;
+}
+
+@media (max-width: 576px) {
+  .api-table table {
+    font-size: 0.8125rem;
+  }
+
+  .api-table :is(th, td) {
+    padding: 0.5rem 0.3rem;
+  }
+
+  .api-table td code {
+    font-size: 0.75rem;
+  }
+}
+
 /* Animate panes being shown and hidden, except while dragging a sash */
 .animated-pane {
   transition: all 0.15s ease-in-out;
