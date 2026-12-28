@@ -28,7 +28,13 @@ export class ProportionLayout implements Layout {
   }
 
   public getPreferredSize() {
-    return this.proportion * this.layoutService.getSize();
+    const size = this.layoutService.getSize();
+
+    if (typeof size !== "number" || !Number.isFinite(size)) {
+      return undefined;
+    }
+
+    return this.proportion * size;
   }
 }
 
