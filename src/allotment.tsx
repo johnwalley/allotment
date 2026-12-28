@@ -316,7 +316,6 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       return () => {
         that.dispose();
       };
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     /**
