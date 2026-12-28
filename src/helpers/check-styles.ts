@@ -18,7 +18,7 @@ export function warnIfUnstyled(element: HTMLElement): () => void {
       return;
     }
 
-    if (document.readyState !== "complete") {
+    if (element.ownerDocument.readyState !== "complete") {
       // Stylesheets may still be loading
       timeout = setTimeout(check, DELAY);
       return;
@@ -39,8 +39,8 @@ export function warnIfUnstyled(element: HTMLElement): () => void {
 }
 
 /**
- * Looks at the styles that apply rather than for the stylesheet, as they can
- * come from anywhere, such as a bundle or an app's own CSS-in-JS.
+ * Looks for the stylesheet, or for other styles that do the same job, as an app
+ * can position the panes with its own.
  */
 function isUnstyled(element: HTMLElement): boolean {
   // The split view may have been rendered into another window
@@ -52,12 +52,15 @@ function isUnstyled(element: HTMLElement): boolean {
     return false;
   }
 
-  // Panes can have their own class names, so allow for one that overrides the
-  // position from the stylesheet, or that sets one when there is no stylesheet
-  return (
-    view.getComputedStyle(container).position === "static" &&
-    [...container.children].every(
-      (pane) => view.getComputedStyle(pane).position !== "absolute",
-    )
+  // Set by the stylesheet. With it, a pane's own class name may still override
+  // the position on purpose.
+  if (view.getComputedStyle(container).getPropertyValue("--allotment-styles")) {
+    return false;
+  }
+
+  // The offsets that panes are given only work if every pane is out of the flow
+  return [...container.children].some(
+    (pane) =>
+      !["absolute", "fixed"].includes(view.getComputedStyle(pane).position),
   );
 }

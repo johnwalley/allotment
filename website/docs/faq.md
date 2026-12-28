@@ -28,7 +28,7 @@ import "allotment/dist/style.css";
 
 If you do import it, check that the styles reach the place where Allotment is rendered. Styles in the main document don't apply inside a shadow root or a window opened with `window.open`, so add the stylesheet there too.
 
-You don't have to use this stylesheet. The warning doesn't appear if your own styles position the panes.
+You don't have to use this stylesheet. The warning doesn't appear if your own styles give every pane `position: absolute`.
 
 ### My content is larger than the containing pane. How can I let the user scroll?
 
