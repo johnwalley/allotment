@@ -16,6 +16,20 @@ Check two things:
 import "allotment/dist/style.css";
 ```
 
+If the stylesheet is missing, Allotment [logs a warning](#allotments-styles-are-missing) in development.
+
+### "Allotment's styles are missing"
+
+Allotment logs this warning in the browser console, in development only, when a split view on the page doesn't have the styles it needs. Usually the import is missing:
+
+```jsx
+import "allotment/dist/style.css";
+```
+
+If you do import it, check that the styles reach the place where Allotment is rendered. Styles in the main document don't apply inside a shadow root or a window opened with `window.open`, so add the stylesheet there too.
+
+You don't have to use this stylesheet. The warning doesn't appear if your own styles position the panes.
+
 ### My content is larger than the containing pane. How can I let the user scroll?
 
 Wrap the content in a `div` that fills the pane and has `overflow: auto`. See [Scrolling content](basic.md#scrolling-content) for an example.
