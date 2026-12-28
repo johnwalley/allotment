@@ -99,7 +99,7 @@
     "ts-jest": "29.4.16",
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
-    "webpack": "5.111.1",
+    "webpack": "5.114.4",
     "xterm": "5.1.0",
     "xterm-addon-fit": "0.7.0"
   },
