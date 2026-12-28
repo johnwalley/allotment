@@ -257,4 +257,35 @@ describe("Allotment", () => {
     expect(panes).toHaveLength(3);
     expect(panes[2].style.width).toBe("0px");
   });
+
+  test("reset() on mount with a percentage preferredSize never reports non-finite sizes", () => {
+    const onChange = jest.fn();
+
+    function MountReset() {
+      const ref = React.useRef<AllotmentHandle>(null);
+
+      React.useLayoutEffect(() => {
+        ref.current?.reset();
+      }, []);
+
+      return (
+        <Allotment ref={ref} defaultSizes={[300, 300]} onChange={onChange}>
+          <Allotment.Pane key="a" preferredSize="50%">
+            <div />
+          </Allotment.Pane>
+          <Allotment.Pane key="b">
+            <div />
+          </Allotment.Pane>
+        </Allotment>
+      );
+    }
+
+    act(() => {
+      root.render(<MountReset />);
+    });
+
+    const reportedSizes = onChange.mock.calls.flat(2);
+    expect(reportedSizes.length).toBeGreaterThan(0);
+    expect(reportedSizes.every(Number.isFinite)).toBe(true);
+  });
 });
