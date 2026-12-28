@@ -22,6 +22,7 @@ import {
   LayoutPriority,
   Sizing,
   SplitView,
+  SplitViewDescriptor,
   SplitViewOptions,
 } from "./split-view";
 
@@ -210,61 +211,77 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
     }));
 
     useIsomorphicLayoutEffect(() => {
-      let initializeSizes = true;
+      // React also runs this effect again without a new mount: when the tree
+      // reappears after suspending, and in StrictMode. The cleanup has disposed
+      // the split view by then, but the refs keep their values. If it had been
+      // laid out, recreate it as it was, and let the effect below apply any
+      // changes to the panes since.
+      const previousSplitView = dimensionsInitialized
+        ? splitViewRef.current
+        : null;
 
-      if (
-        defaultSizes &&
-        splitViewViewRef.current.size !== defaultSizes.length
-      ) {
-        initializeSizes = false;
+      let initialSizes: SplitViewDescriptor["views"][number]["size"][] = [];
 
-        console.warn(
-          `Expected ${defaultSizes.length} children based on defaultSizes but found ${splitViewViewRef.current.size}`,
+      if (previousSplitView) {
+        initialSizes = previousKeys.current.map((_key, index) =>
+          previousSplitView.getViewSizing(index),
         );
+      } else {
+        previousKeys.current = [];
+        previousVisible.current = [];
+
+        if (defaultSizes) {
+          if (splitViewViewRef.current.size === defaultSizes.length) {
+            initialSizes = defaultSizes;
+            previousKeys.current = childrenArray.map(
+              (child) => child.key as string,
+            );
+            previousVisible.current = previousKeys.current.map(
+              (key) => splitViewPropsRef.current.get(key)?.visible,
+            );
+          } else {
+            console.warn(
+              `Expected ${defaultSizes.length} children based on defaultSizes but found ${splitViewViewRef.current.size}`,
+            );
+          }
+        }
       }
 
-      if (initializeSizes && defaultSizes) {
-        previousKeys.current = childrenArray.map(
-          (child) => child.key as string,
-        );
-        previousVisible.current = previousKeys.current.map(
-          (key) => splitViewPropsRef.current.get(key)?.visible,
-        );
-      }
+      // Drop the views of the disposed split view
+      views.current = previousKeys.current.map((key) => {
+        const props = splitViewPropsRef.current.get(key);
+
+        return new PaneView(layoutService.current, {
+          element: document.createElement("div"),
+          minimumSize: props?.minSize ?? minSize,
+          maximumSize: props?.maxSize ?? maxSize,
+          priority: props?.priority ?? LayoutPriority.Normal,
+          ...(hasPreferredSize(props) && {
+            preferredSize: props.preferredSize,
+          }),
+          snap: props?.snap ?? snap,
+        });
+      });
 
       const options: SplitViewOptions = {
         orientation: vertical ? Orientation.Vertical : Orientation.Horizontal,
         proportionalLayout,
-        ...(initializeSizes &&
-          defaultSizes && {
-            descriptor: {
-              size: defaultSizes.reduce((a, b) => a + b, 0),
-              views: defaultSizes.map((size, index) => {
-                const props = splitViewPropsRef.current.get(
-                  previousKeys.current[index],
-                );
-
-                const view = new PaneView(layoutService.current, {
-                  element: document.createElement("div"),
-                  minimumSize: props?.minSize ?? minSize,
-                  maximumSize: props?.maxSize ?? maxSize,
-                  priority: props?.priority ?? LayoutPriority.Normal,
-                  ...(hasPreferredSize(props) && {
-                    preferredSize: props.preferredSize,
-                  }),
-                  snap: props?.snap ?? snap,
-                });
-
-                views.current.push(view);
-
-                return {
-                  container: [...splitViewViewRef.current.values()][index],
-                  size: size,
-                  view: view,
-                };
-              }),
-            },
-          }),
+        ...((previousSplitView || initialSizes.length > 0) && {
+          descriptor: {
+            size: previousSplitView
+              ? layoutService.current.getSize()
+              : defaultSizes!.reduce((a, b) => a + b, 0),
+            views: views.current.map((view, index) => ({
+              // A pane that was removed while suspended has no element. The
+              // effect below removes its view.
+              container:
+                splitViewViewRef.current.get(previousKeys.current[index]) ??
+                document.createElement("div"),
+              size: initialSizes[index],
+              view,
+            })),
+          },
+        }),
       };
 
       splitViewRef.current = new SplitView(
@@ -322,6 +339,12 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           splitViewRef.current?.distributeViewSizes();
         }
       });
+
+      if (previousSplitView) {
+        // Position the new sashes. The resize observer only does this if the
+        // size of the container changes.
+        splitViewRef.current.layout();
+      }
 
       const that = splitViewRef.current;
 
