@@ -49,7 +49,7 @@ npm install
 npm start
 ```
 
-If your change affects the API, please update both `README.md` and the relevant page in `website/docs/`.
+If your change affects the API, please update the relevant page in `website/docs/`.
 
 ## Pull requests
 
