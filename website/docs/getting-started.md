@@ -50,7 +50,7 @@ Here it is running. Drag the line between the panes to resize them, or edit the 
 
 :::caution
 
-Remember to import the required css: `import "allotment/dist/style.css"`
+Remember to import the required css: `import "allotment/dist/style.css"`. Allotment logs a warning in development if it's missing.
 
 Allotment takes its size from its parent element, so make sure the parent has a height. See the [FAQ](faq.md#its-not-workingi-dont-see-anything) if nothing is showing.
 

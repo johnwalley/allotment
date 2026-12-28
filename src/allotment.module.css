@@ -22,6 +22,8 @@
 }
 
 .splitView > .splitViewContainer {
+  /* Shows that this stylesheet has loaded. See helpers/check-styles.ts */
+  --allotment-styles: loaded;
   height: 100%;
   position: relative;
   white-space: nowrap;
@@ -29,6 +31,8 @@
 }
 
 .splitView > .splitViewContainer > .splitViewView {
+  /* Don't pass it on to split views in the pane, which may be in a shadow root */
+  --allotment-styles: initial;
   overflow: hidden;
   position: absolute;
   white-space: initial;
