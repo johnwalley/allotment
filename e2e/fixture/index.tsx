@@ -1,4 +1,12 @@
-import { PointerEvent, useState } from "react";
+import {
+  ComponentType,
+  Fragment,
+  lazy,
+  PointerEvent,
+  StrictMode,
+  Suspense,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
@@ -32,6 +40,14 @@ export interface FixtureConfig {
    * same size as the first pane, so that a drag changes the height of the page.
    */
   spaceAfter?: number | "first-pane";
+  /** Width of the container of the split view. */
+  width?: number;
+  /** Render in `StrictMode`. This can't change after the first render. */
+  strict?: boolean;
+  /** Suspend inside the last pane. The boundary is around the fixture. */
+  suspended?: boolean;
+  /** Render a component in the last pane that loads the first time it's used. */
+  lazyContent?: boolean;
 }
 
 export type FixtureEvent =
@@ -58,14 +74,30 @@ const log = (event: FixtureEvent) => window.fixtureEvents.push(event);
 
 const stopPropagation = (event: PointerEvent) => event.stopPropagation();
 
+const never = new Promise<never>(() => {});
+
+function Suspend(): null {
+  throw never;
+}
+
+const LazyContent = lazy(
+  () =>
+    new Promise<{ default: ComponentType }>((resolve) =>
+      setTimeout(() => resolve({ default: () => <p>Lazy content</p> }), 100),
+    ),
+);
+
 function Fixture({ config }: { config: FixtureConfig }) {
   const {
     allotment,
+    lazyContent,
     panes: allPanes,
     removeHiddenPanes = false,
     spaceBefore = 0,
     spaceAfter = 0,
+    suspended,
     visibleChangeHandler,
+    width = 600,
   } = config;
 
   const [firstPaneSize, setFirstPaneSize] = useState(0);
@@ -74,6 +106,7 @@ function Fixture({ config }: { config: FixtureConfig }) {
   const panes = removeHiddenPanes
     ? allPanes.filter(({ id }) => visibility[id] !== false)
     : allPanes;
+  const lastPane = panes[panes.length - 1]?.id;
 
   const onVisibleChange = (index: number, visible: boolean) => {
     log({
@@ -99,7 +132,7 @@ function Fixture({ config }: { config: FixtureConfig }) {
       <div style={{ height: spaceBefore }} />
       <div
         data-testid="container"
-        style={{ width: 600, height: 600, margin: "0 50px" }}
+        style={{ width, height: 600, margin: "0 50px" }}
       >
         <Allotment
           {...allotment}
@@ -130,7 +163,10 @@ function Fixture({ config }: { config: FixtureConfig }) {
                 style={{ height: "100%" }}
                 onPointerMove={stopPointerEvents ? stopPropagation : undefined}
                 onPointerUp={stopPointerEvents ? stopPropagation : undefined}
-              />
+              >
+                {id === lastPane && suspended && <Suspend />}
+                {id === lastPane && lazyContent && <LazyContent />}
+              </div>
             </Allotment.Pane>
           ))}
         </Allotment>
@@ -147,5 +183,16 @@ function Fixture({ config }: { config: FixtureConfig }) {
 const root = createRoot(document.getElementById("root")!);
 
 window.fixtureEvents = [];
-window.renderFixture = (config) =>
-  flushSync(() => root.render(<Fixture config={config} />));
+window.renderFixture = (config) => {
+  const Mode = config.strict ? StrictMode : Fragment;
+
+  flushSync(() =>
+    root.render(
+      <Mode>
+        <Suspense fallback="Loading">
+          <Fixture config={config} />
+        </Suspense>
+      </Mode>,
+    ),
+  );
+};
