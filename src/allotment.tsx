@@ -9,7 +9,6 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { unstable_batchedUpdates } from "react-dom";
 
 import styles from "./allotment.module.css";
 import { isIOS } from "./helpers/platform";
@@ -527,9 +526,9 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
         if (!hasLayout.current) {
           // Do this here rather than by setting state. React could wait to
           // render that until after the browser has painted the split view
-          // without its panes. React 17 needs the updates to be batched, so that
-          // setting state in `onChange` doesn't render halfway through.
-          unstable_batchedUpdates(() => {
+          // without its panes. `onChange` may synchronously render different
+          // panes, so it has to wait until these are done.
+          splitViewRef.current?.batchChanges(() => {
             updatePanesRef.current();
             hasLayout.current = true;
           });

@@ -35,6 +35,8 @@ export interface FixtureConfig {
   visibleChangeHandler?: string | null;
   /** Remove a pane as soon as it's hidden, before `onVisibleChange` returns. */
   removeHiddenPanes?: boolean;
+  /** Remove this pane, by id, the first time `onChange` is called with a pane. */
+  removeOnChange?: string;
   /** Height of the content above the split view. */
   spaceBefore?: number;
   /**
@@ -136,6 +138,7 @@ function Fixture({ config }: { config: FixtureConfig }) {
     nested,
     panes: allPanes,
     removeHiddenPanes = false,
+    removeOnChange,
     spaceBefore = 0,
     spaceAfter = 0,
     suspended,
@@ -146,9 +149,10 @@ function Fixture({ config }: { config: FixtureConfig }) {
   const [firstPaneSize, setFirstPaneSize] = useState(0);
   const [visibility, setVisibility] = useState<Record<string, boolean>>({});
 
-  const panes = removeHiddenPanes
-    ? allPanes.filter(({ id }) => visibility[id] !== false)
-    : allPanes;
+  const panes =
+    removeHiddenPanes || removeOnChange
+      ? allPanes.filter(({ id }) => visibility[id] !== false)
+      : allPanes;
   const firstPane = panes[0]?.id;
   const lastPane = panes[panes.length - 1]?.id;
 
@@ -184,6 +188,15 @@ function Fixture({ config }: { config: FixtureConfig }) {
           onDragStart={(sizes) => log({ type: "dragStart", sizes })}
           onChange={(sizes) => {
             log({ type: "change", sizes });
+            if (removeOnChange && sizes.length > 0) {
+              flushSync(() =>
+                setVisibility((prev) =>
+                  prev[removeOnChange] === false
+                    ? prev
+                    : { ...prev, [removeOnChange]: false },
+                ),
+              );
+            }
             // Only when needed: rendering during a drag passes `visible` again,
             // which reopens a pane that has just snapped closed
             if (spaceAfter === "first-pane") {

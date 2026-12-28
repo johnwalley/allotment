@@ -118,3 +118,25 @@ test("setting state in onChange", async ({ page }) => {
   await expectFirstPaint(page, { a: 150, b: 200, c: 250 });
   await expect(page.locator(".sash")).toHaveCount(2);
 });
+
+for (const defaultSizes of [undefined, [300, 300]]) {
+  test(`removing a pane in the first onChange ${
+    defaultSizes ? "with" : "without"
+  } defaultSizes`, async ({ page }) => {
+    await render(page, {
+      allotment: { defaultSizes },
+      panes,
+      removeOnChange: "b",
+    });
+    await expectSizes(page, { a: 600 });
+    await expect(page.locator(".sash")).toHaveCount(0);
+
+    // The calls for the first layout come before the one for the removal
+    expect(await takeEvents(page)).toEqual(
+      (defaultSizes
+        ? [[300, 300], [600]]
+        : [[], [600], [600], [570, 30], [300, 300], [600]]
+      ).map((sizes) => ({ type: "change", sizes })),
+    );
+  });
+}

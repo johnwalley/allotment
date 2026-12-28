@@ -326,6 +326,7 @@ export class SplitView extends EventEmitter implements Disposable {
   private viewItems: ViewItem[] = [];
   private sashItems: SashItem[] = [];
   private sashDragState: SashDragState | undefined;
+  private pendingChanges: (() => void)[] | undefined;
   private proportionalLayout: boolean;
   private readonly getSashOrthogonalSize: { (): number } | undefined;
 
@@ -781,6 +782,27 @@ export class SplitView extends EventEmitter implements Disposable {
     this.relayout(lowPriorityIndexes, highPriorityIndexes);
   }
 
+  /**
+   * Make several changes, and only call {@link SplitView.onDidChange onDidChange}
+   * once they're all made. It's still called for each of them, in order. If it
+   * makes more changes itself, the calls for those come last.
+   */
+  public batchChanges(callback: () => void): void {
+    const pendingChanges: (() => void)[] = [];
+    this.pendingChanges = pendingChanges;
+
+    try {
+      callback();
+
+      // This includes any that are added on the way
+      for (const notify of pendingChanges) {
+        notify();
+      }
+    } finally {
+      this.pendingChanges = undefined;
+    }
+  }
+
   public dispose(): void {
     this.sashItems.forEach((sashItem) => sashItem.sash.dispose());
     this.sashItems = [];
@@ -1145,11 +1167,27 @@ export class SplitView extends EventEmitter implements Disposable {
       offset += viewItem.size;
     }
 
-    this.onDidChange?.(this.viewItems.map((viewItem) => viewItem.size));
+    this.notifyChange();
 
     // Layout sashes
     this.sashItems.forEach((item) => item.sash.layout());
     this.updateSashEnablement();
+  }
+
+  private notifyChange(): void {
+    const { onDidChange } = this;
+
+    if (!onDidChange) {
+      return;
+    }
+
+    const sizes = this.viewItems.map((viewItem) => viewItem.size);
+
+    if (this.pendingChanges) {
+      this.pendingChanges.push(() => onDidChange(sizes));
+    } else {
+      onDidChange(sizes);
+    }
   }
 
   private saveProportions(): void {
