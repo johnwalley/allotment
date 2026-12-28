@@ -44,7 +44,7 @@
 
 .splitView.separatorBorder
   > .splitViewContainer
-  > .splitViewView:not(:first-child)::before {
+  > .splitViewView[data-separator]::before {
   background-color: var(--separator-border);
   content: " ";
   left: 0;
@@ -56,14 +56,14 @@
 
 .splitView.separatorBorder.vertical
   > .splitViewContainer
-  > .splitViewView:not(:first-child)::before {
+  > .splitViewView[data-separator]::before {
   height: 1px;
   width: 100%;
 }
 
 .splitView.separatorBorder.horizontal
   > .splitViewContainer
-  > .splitViewView:not(:first-child)::before {
+  > .splitViewView[data-separator]::before {
   height: 100%;
   width: 1px;
 }

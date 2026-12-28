@@ -24,7 +24,7 @@ export interface FixtureConfig {
   panes: PaneConfig[];
   allotment?: Pick<
     AllotmentProps,
-    "defaultSizes" | "maxSize" | "minSize" | "snap" | "vertical"
+    "defaultSizes" | "maxSize" | "minSize" | "separator" | "snap" | "vertical"
   >;
   /**
    * Name of the `onVisibleChange` handler, included in its events. `null` leaves

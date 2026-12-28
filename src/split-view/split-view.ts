@@ -249,6 +249,12 @@ abstract class ViewItem {
     return this.view.maximumSize;
   }
 
+  /** Whether to draw a separator at the start of this view. */
+  set separator(separator: boolean) {
+    // An attribute, as React overwrites the classes if the className changes
+    this.container.toggleAttribute("data-separator", separator);
+  }
+
   set enabled(enabled: boolean) {
     this.container.style.pointerEvents = enabled ? "" : "none";
   }
@@ -1139,10 +1145,16 @@ export class SplitView extends EventEmitter implements Disposable {
 
     // Layout views
     let offset = 0;
+    let separator = false;
 
     for (const viewItem of this.viewItems) {
       viewItem.layout(offset);
       offset += viewItem.size;
+
+      // Separate a view from any before it. Hidden views don't count, unless
+      // they snap: the separator then shows where to drag to open them again.
+      viewItem.separator = separator;
+      separator ||= viewItem.visible || viewItem.snap;
     }
 
     this.onDidChange?.(this.viewItems.map((viewItem) => viewItem.size));
