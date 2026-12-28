@@ -11,6 +11,7 @@ import React, {
 } from "react";
 
 import styles from "./allotment.module.css";
+import { warnIfUnstyled } from "./helpers/check-styles";
 import { isIOS } from "./helpers/platform";
 import useIsomorphicLayoutEffect from "./helpers/use-isomorphic-layout-effect";
 import { useResizeObserver } from "./helpers/use-resize-observer";
@@ -539,6 +540,13 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
     useEffect(() => {
       if (isIOS) {
         setSashSize(20);
+      }
+    }, []);
+
+    useEffect(() => {
+      // Not in tests, which often leave out stylesheets on purpose
+      if (process.env.NODE_ENV === "development") {
+        return warnIfUnstyled(containerRef.current);
       }
     }, []);
 
