@@ -139,8 +139,6 @@ function Fixture({ config }: { config: FixtureConfig }) {
           onDragStart={(sizes) => log({ type: "dragStart", sizes })}
           onChange={(sizes) => {
             log({ type: "change", sizes });
-            // Only when needed: rendering during a drag passes `visible` again,
-            // which reopens a pane that has just snapped closed
             if (spaceAfter === "first-pane") {
               setFirstPaneSize(sizes[0]);
             }
