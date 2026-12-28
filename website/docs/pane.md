@@ -1,21 +1,26 @@
 ---
 id: pane
 title: Pane
+description: Every prop of Allotment.Pane, including preferredSize, snap, priority and visible.
 ---
 
 # Allotment.Pane API
 
 ## Props
 
-| Name            | Type                 | Default                 | Description                                                                    |
-| --------------- | -------------------- | ----------------------- | ------------------------------------------------------------------------------ |
-| `className`     | `string`             |                         | Sets a class name on the pane element.                                         |
-| `maxSize`       | `number`             |                         | Maximum size of this pane. Overrides `maxSize` set on parent component.        |
-| `minSize`       | `number`             |                         | Minimum size of this pane. Overrides `minSize` set on parent component.        |
-| `priority`      | `LayoutPriority`     | `LayoutPriority.Normal` | Which panes are resized first when the layout changes. See [below](#priority). |
-| `preferredSize` | `number` \| `string` |                         | Size to use when the pane is added or reset. See [below](#preferredsize).      |
-| `snap`          | `boolean`            | `false`                 | Enable snap to zero for this pane. Overrides `snap` set on parent component.   |
-| `visible`       | `boolean`            | `true`                  | Whether this pane should be visible.                                           |
+<div className="api-table">
+
+| Name                                    | Default  | Description                                                                    |
+| --------------------------------------- | -------- | ------------------------------------------------------------------------------ |
+| `className`<br />`string`               |          | Sets a class name on the pane element.                                         |
+| `maxSize`<br />`number`                 |          | Maximum size of this pane. Overrides `maxSize` set on parent component.        |
+| `minSize`<br />`number`                 |          | Minimum size of this pane. Overrides `minSize` set on parent component.        |
+| `priority`<br />`LayoutPriority`        | `Normal` | Which panes are resized first when the layout changes. See [below](#priority). |
+| `preferredSize`<br />`number \| string` |          | Size to use when the pane is added or reset. See [below](#preferredsize).      |
+| `snap`<br />`boolean`                   | `false`  | Enable snap to zero for this pane. Overrides `snap` set on parent component.   |
+| `visible`<br />`boolean`                | `true`   | Whether this pane should be visible.                                           |
+
+</div>
 
 ### `priority`
 

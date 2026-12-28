@@ -1,6 +1,7 @@
 ---
 id: sizing
 title: Sizing
+description: Set initial, minimum, maximum, fixed and preferred pane sizes, and control what happens when the container resizes.
 ---
 
 # Sizing
