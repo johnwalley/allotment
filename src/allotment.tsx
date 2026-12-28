@@ -423,6 +423,9 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
               panes.splice(index, 1);
               panes.splice(i, 0, tempKey);
 
+              const [view] = views.current.splice(index, 1);
+              views.current.splice(i, 0, view);
+
               break;
             }
           }
@@ -453,6 +456,8 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           }
         }
 
+        let limitsChanged = false;
+
         for (const updateKey of update) {
           const props = splitViewPropsRef.current.get(updateKey);
           const index = keys.findIndex((key) => key === updateKey);
@@ -464,28 +469,20 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
             ) {
               views.current[index].preferredSize = props.preferredSize;
             }
+          }
 
-            let sizeChanged = false;
+          // Without its own limits, a pane uses those set on Allotment
+          const view = views.current[index];
+          const minimumSize = props?.minSize ?? minSize;
+          const maximumSize = props?.maxSize ?? maxSize;
 
-            if (
-              props.minSize !== undefined &&
-              views.current[index].minimumSize !== props.minSize
-            ) {
-              views.current[index].minimumSize = props.minSize;
-              sizeChanged = true;
-            }
-
-            if (
-              props.maxSize !== undefined &&
-              views.current[index].maximumSize !== props.maxSize
-            ) {
-              views.current[index].maximumSize = props.maxSize;
-              sizeChanged = true;
-            }
-
-            if (sizeChanged) {
-              splitViewRef.current?.layout();
-            }
+          if (
+            view.minimumSize !== minimumSize ||
+            view.maximumSize !== maximumSize
+          ) {
+            view.minimumSize = minimumSize;
+            view.maximumSize = maximumSize;
+            limitsChanged = true;
           }
         }
 
@@ -494,6 +491,11 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
         previousVisible.current = keys.map(
           (key) => splitViewPropsRef.current.get(key)?.visible,
         );
+
+        // Do this once everything is up to date, as it calls `onChange`
+        if (limitsChanged) {
+          splitViewRef.current?.layout();
+        }
       }
     }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
 
