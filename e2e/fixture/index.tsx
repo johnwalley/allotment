@@ -18,6 +18,13 @@ export interface FixtureConfig {
     AllotmentProps,
     "defaultSizes" | "maxSize" | "minSize" | "snap" | "vertical"
   >;
+  /**
+   * Name of the `onVisibleChange` handler, included in its events. `null` leaves
+   * the handler out.
+   */
+  visibleChangeHandler?: string | null;
+  /** Remove a pane as soon as it's hidden, before `onVisibleChange` returns. */
+  removeHiddenPanes?: boolean;
   /** Height of the content above the split view. */
   spaceBefore?: number;
   /**
@@ -29,7 +36,12 @@ export interface FixtureConfig {
 
 export type FixtureEvent =
   | { type: "dragStart" | "change" | "dragEnd"; sizes: number[] }
-  | { type: "visibleChange"; index: number; visible: boolean };
+  | {
+      type: "visibleChange";
+      index: number;
+      visible: boolean;
+      handler?: string;
+    };
 
 declare global {
   interface Window {
@@ -45,10 +57,39 @@ const log = (event: FixtureEvent) => window.fixtureEvents.push(event);
 const stopPropagation = (event: PointerEvent) => event.stopPropagation();
 
 function Fixture({ config }: { config: FixtureConfig }) {
-  const { allotment, panes, spaceBefore = 0, spaceAfter = 0 } = config;
+  const {
+    allotment,
+    panes: allPanes,
+    removeHiddenPanes = false,
+    spaceBefore = 0,
+    spaceAfter = 0,
+    visibleChangeHandler,
+  } = config;
 
   const [firstPaneSize, setFirstPaneSize] = useState(0);
   const [visibility, setVisibility] = useState<Record<string, boolean>>({});
+
+  const panes = removeHiddenPanes
+    ? allPanes.filter(({ id }) => visibility[id] !== false)
+    : allPanes;
+
+  const onVisibleChange = (index: number, visible: boolean) => {
+    log({
+      type: "visibleChange",
+      index,
+      visible,
+      handler: visibleChangeHandler ?? undefined,
+    });
+
+    const update = () =>
+      setVisibility((prev) => ({ ...prev, [panes[index].id]: visible }));
+
+    if (removeHiddenPanes) {
+      flushSync(update);
+    } else {
+      update();
+    }
+  };
 
   return (
     <>
@@ -69,10 +110,9 @@ function Fixture({ config }: { config: FixtureConfig }) {
             }
           }}
           onDragEnd={(sizes) => log({ type: "dragEnd", sizes })}
-          onVisibleChange={(index, visible) => {
-            log({ type: "visibleChange", index, visible });
-            setVisibility((prev) => ({ ...prev, [panes[index].id]: visible }));
-          }}
+          onVisibleChange={
+            visibleChangeHandler === null ? undefined : onVisibleChange
+          }
         >
           {panes.map(({ id, stopPointerEvents, visible, ...props }) => (
             <Allotment.Pane

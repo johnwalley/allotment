@@ -163,6 +163,7 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
     const layoutService = useRef<LayoutService>(new LayoutService());
     const views = useRef<PaneView[]>([]);
     const onResetRef = useRef(onReset);
+    const onVisibleChangeRef = useRef(onVisibleChange);
 
     const [dimensionsInitialized, setDimensionsInitialized] = useState(false);
 
@@ -277,21 +278,25 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       });
 
       splitViewRef.current.on("sashchange", (_index: number) => {
-        if (onVisibleChange && splitViewRef.current) {
-          const keys = childrenArray.map((child) => child.key as string);
+        const changes: { index: number; visible: boolean }[] = [];
 
-          for (let index = 0; index < keys.length; index++) {
-            const props = splitViewPropsRef.current.get(keys[index]);
+        // These are the panes in the split view, unlike the latest children,
+        // which may not have been added or removed yet
+        previousKeys.current.forEach((key, index) => {
+          const props = splitViewPropsRef.current.get(key);
 
-            if (props?.visible !== undefined) {
-              if (props.visible !== splitViewRef.current.isViewVisible(index)) {
-                onVisibleChange(
-                  index,
-                  splitViewRef.current.isViewVisible(index),
-                );
-              }
+          if (props?.visible !== undefined && splitViewRef.current) {
+            const visible = splitViewRef.current.isViewVisible(index);
+
+            if (props.visible !== visible) {
+              changes.push({ index, visible });
             }
           }
+        });
+
+        // Called last, as the callback may synchronously add or remove panes
+        for (const { index, visible } of changes) {
+          onVisibleChangeRef.current?.(index, visible);
         }
       });
 
@@ -459,27 +464,19 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       }
     }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
 
-    useEffect(() => {
+    // Keep the callbacks up to date. This has to come after the effect above:
+    // removing a pane ends any drag in progress, which should call the callbacks
+    // from the render that the panes being dragged belong to.
+    useIsomorphicLayoutEffect(() => {
+      onResetRef.current = onReset;
+      onVisibleChangeRef.current = onVisibleChange;
+
       if (splitViewRef.current) {
         splitViewRef.current.onDidChange = onChange;
-      }
-    }, [onChange]);
-
-    useEffect(() => {
-      if (splitViewRef.current) {
         splitViewRef.current.onDidDragStart = onDragStart;
-      }
-    }, [onDragStart]);
-
-    useEffect(() => {
-      if (splitViewRef.current) {
         splitViewRef.current.onDidDragEnd = onDragEnd;
       }
-    }, [onDragEnd]);
-
-    useEffect(() => {
-      onResetRef.current = onReset;
-    }, [onReset]);
+    }, [onChange, onDragEnd, onDragStart, onReset, onVisibleChange]);
 
     useResizeObserver({
       ref: containerRef,
