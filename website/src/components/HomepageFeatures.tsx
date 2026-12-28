@@ -1,6 +1,6 @@
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import React from "react";
+import React, { type ReactElement } from "react";
 
 import styles from "./HomepageFeatures.module.css";
 
@@ -69,7 +69,7 @@ function Feature({ title, icon, description, link }: FeatureItem) {
   );
 }
 
-export default function HomepageFeatures(): JSX.Element {
+export default function HomepageFeatures(): ReactElement {
   return (
     <section className={styles.features}>
       <div className="container">

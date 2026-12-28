@@ -6,7 +6,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import CodeBlock from "@theme/CodeBlock";
 import Layout from "@theme/Layout";
 import clsx from "clsx";
-import React, { useState } from "react";
+import React, { type ReactElement, useState } from "react";
 
 import HomepageFeatures from "../components/HomepageFeatures";
 import HomepageProps from "../components/HomepageProps";
@@ -220,7 +220,7 @@ function QuickStart() {
   );
 }
 
-export default function Home(): JSX.Element {
+export default function Home(): ReactElement {
   const { siteConfig } = useDocusaurusContext();
   return (
     <Layout title={siteConfig.title} description={siteConfig.tagline}>
