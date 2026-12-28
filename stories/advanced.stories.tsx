@@ -1,6 +1,6 @@
 import "@vscode/codicons/dist/codicon.css";
 
-import { Meta, Story } from "@storybook/react";
+import { Meta, StoryFn } from "@storybook/react-webpack5";
 import { useState } from "react";
 
 import { Allotment } from "../src";
@@ -24,7 +24,7 @@ export default {
   },
 } as Meta;
 
-export const VisualStudioCode: Story = ({
+export const VisualStudioCode: StoryFn = ({
   activityBar,
   primarySideBar,
   primarySideBarPosition,
