@@ -40,6 +40,8 @@ export type FixtureEvent =
       type: "visibleChange";
       index: number;
       visible: boolean;
+      /** Id of the pane at this index in the render the handler is from. */
+      pane: string;
       handler?: string;
     };
 
@@ -78,6 +80,7 @@ function Fixture({ config }: { config: FixtureConfig }) {
       type: "visibleChange",
       index,
       visible,
+      pane: panes[index].id,
       handler: visibleChangeHandler ?? undefined,
     });
 

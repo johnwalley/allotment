@@ -157,6 +157,8 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
   ) => {
     const containerRef = useRef<HTMLDivElement>(null!);
     const previousKeys = useRef<string[]>([]);
+    /** The `visible` prop last applied to each view in the split view */
+    const previousVisible = useRef<(boolean | undefined)[]>([]);
     const splitViewPropsRef = useRef(new Map<React.Key, PaneProps>());
     const splitViewRef = useRef<SplitView | null>(null);
     const splitViewViewRef = useRef(new Map<React.Key, HTMLElement>());
@@ -225,6 +227,9 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
         previousKeys.current = childrenArray.map(
           (child) => child.key as string,
         );
+        previousVisible.current = previousKeys.current.map(
+          (key) => splitViewPropsRef.current.get(key)?.visible,
+        );
       }
 
       const options: SplitViewOptions = {
@@ -280,23 +285,25 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       splitViewRef.current.on("sashchange", (_index: number) => {
         const changes: { index: number; visible: boolean }[] = [];
 
-        // These are the panes in the split view, unlike the latest children,
-        // which may not have been added or removed yet
-        previousKeys.current.forEach((key, index) => {
-          const props = splitViewPropsRef.current.get(key);
-
-          if (props?.visible !== undefined && splitViewRef.current) {
+        // Compare with what was last applied to the split view. The latest props
+        // may be from a render that is still being applied, as removing a pane
+        // ends any drag in progress
+        previousVisible.current.forEach((previous, index) => {
+          if (previous !== undefined && splitViewRef.current) {
             const visible = splitViewRef.current.isViewVisible(index);
 
-            if (props.visible !== visible) {
+            if (previous !== visible) {
               changes.push({ index, visible });
             }
           }
         });
 
-        // Called last, as the callback may synchronously add or remove panes
+        // The callback may synchronously add or remove panes, so work out all
+        // the changes first, and report them to the handler from the same render
+        const handler = onVisibleChangeRef.current;
+
         for (const { index, visible } of changes) {
-          onVisibleChangeRef.current?.(index, visible);
+          handler?.(index, visible);
         }
       });
 
@@ -461,6 +468,9 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
 
         // The split view now matches keys, including after a pure reorder
         previousKeys.current = keys;
+        previousVisible.current = keys.map(
+          (key) => splitViewPropsRef.current.get(key)?.visible,
+        );
       }
     }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
 

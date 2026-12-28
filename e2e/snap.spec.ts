@@ -29,7 +29,7 @@ test("the first pane snaps closed and open again", async ({ page }) => {
   expect((await takeEvents(page)).filter(isVisibleChange)).toEqual([]);
   await drag.release();
   expect((await takeEvents(page)).filter(isVisibleChange)).toEqual([
-    { type: "visibleChange", index: 0, visible: false },
+    { type: "visibleChange", index: 0, visible: false, pane: "a" },
   ]);
   await expectSizes(page, { a: 0, b: 600 });
 
@@ -43,7 +43,7 @@ test("the first pane snaps closed and open again", async ({ page }) => {
   await expectSizes(page, { a: 180, b: 420 });
   await reopen.release();
   expect((await takeEvents(page)).filter(isVisibleChange)).toEqual([
-    { type: "visibleChange", index: 0, visible: true },
+    { type: "visibleChange", index: 0, visible: true, pane: "a" },
   ]);
   await expectSizes(page, { a: 180, b: 420 });
 });

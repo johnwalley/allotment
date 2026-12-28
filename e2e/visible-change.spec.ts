@@ -60,7 +60,7 @@ test("snapping reports the right pane after one is added", async ({ page }) => {
   await dragSash(page, 190, "horizontal", 0);
   await expectSizes(page, { a: 200, c: 400, b: 0 });
   expect(await takeDragEndEvents(page)).toEqual([
-    { type: "visibleChange", index: 2, visible: false },
+    { type: "visibleChange", index: 2, visible: false, pane: "b" },
     { type: "dragEnd", sizes: [200, 400, 0] },
   ]);
 });
@@ -76,7 +76,7 @@ test("snapping reports the right pane after a reorder", async ({ page }) => {
   await dragSash(page, 290);
   await expectSizes(page, { b: 600, a: 0 });
   expect(await takeDragEndEvents(page)).toEqual([
-    { type: "visibleChange", index: 1, visible: false },
+    { type: "visibleChange", index: 1, visible: false, pane: "a" },
     { type: "dragEnd", sizes: [600, 0] },
   ]);
 });
@@ -101,7 +101,13 @@ for (const [description, initialHandler] of [
     await dragSash(page, -190);
     await expectSizes(page, { a: 0, b: 600 });
     expect(await takeDragEndEvents(page)).toEqual([
-      { type: "visibleChange", index: 0, visible: false, handler: "second" },
+      {
+        type: "visibleChange",
+        index: 0,
+        visible: false,
+        pane: "a",
+        handler: "second",
+      },
       { type: "dragEnd", sizes: [0, 600] },
     ]);
   });
@@ -121,7 +127,7 @@ test("a pane can be removed while onVisibleChange is called", async ({
   await dragSash(page, -190);
   await expectSizes(page, { b: 400, c: 200 });
   expect(await takeDragEndEvents(page)).toEqual([
-    { type: "visibleChange", index: 0, visible: false },
+    { type: "visibleChange", index: 0, visible: false, pane: "a" },
     { type: "dragEnd", sizes: [400, 200] },
   ]);
 });
@@ -152,8 +158,62 @@ test("removing a pane during a drag reports the panes being dragged", async ({
   // The drag ends before the pane is removed, when b is still the second pane
   const events = await takeDragEndEvents(page);
   expect(events.filter(({ type }) => type === "visibleChange")).toEqual([
-    { type: "visibleChange", index: 1, visible: false, handler: "before" },
+    {
+      type: "visibleChange",
+      index: 1,
+      visible: false,
+      pane: "b",
+      handler: "before",
+    },
   ]);
   expect(events.filter(({ type }) => type === "dragEnd")).toHaveLength(1);
   await expectSizes(page, { b: 0, c: 600 });
+});
+
+test("a drag that changes two panes reports both from the same render", async ({
+  page,
+}) => {
+  await render(page, {
+    allotment: { defaultSizes: [300, 300] },
+    panes: [snapPane("a"), { ...snapPane("b"), visible: false }],
+    removeHiddenPanes: true,
+  });
+  await expectSizes(page, { a: 600, b: 0 });
+  await takeEvents(page);
+
+  // Opens b, then closes a. a is removed before the change to b is reported
+  await dragSash(page, -580);
+  expect(
+    (await takeEvents(page)).filter(({ type }) => type === "visibleChange"),
+  ).toEqual([
+    { type: "visibleChange", index: 0, visible: false, pane: "a" },
+    { type: "visibleChange", index: 1, visible: true, pane: "b" },
+  ]);
+  await expectSizes(page, { b: 600 });
+});
+
+test("hiding a pane while removing another during a drag isn't reported", async ({
+  page,
+}) => {
+  const allotment = { defaultSizes: [200, 200, 200] };
+
+  await render(page, {
+    allotment,
+    panes: [{ id: "a" }, snapPane("b"), { id: "c" }],
+  });
+  await expectSizes(page, { a: 200, b: 200, c: 200 });
+  await takeEvents(page);
+
+  const drag = await grabSash(page);
+  await drag.move(20);
+  await render(page, {
+    allotment,
+    panes: [{ id: "a" }, { ...snapPane("b"), visible: false }],
+  });
+  await drag.release();
+
+  await expectSizes(page, { a: 600, b: 0 });
+  expect(
+    (await takeEvents(page)).filter(({ type }) => type === "visibleChange"),
+  ).toEqual([]);
 });
