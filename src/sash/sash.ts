@@ -94,6 +94,7 @@ export class Sash extends EventEmitter implements Disposable {
     this.hoverDelay,
   );
   private finishDrag: (() => void) | undefined;
+  private dragPointerId: number | undefined;
 
   private _state: SashState = SashState.Enabled;
   get state(): SashState {
@@ -205,6 +206,10 @@ export class Sash extends EventEmitter implements Disposable {
   };
 
   private onPointerStart = (event: PointerEvent) => {
+    if (this.finishDrag && event.pointerId !== this.dragPointerId) {
+      return;
+    }
+
     this.endDrag();
 
     const startX = event.clientX;
@@ -259,6 +264,10 @@ export class Sash extends EventEmitter implements Disposable {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+
       event.preventDefault();
       trackScroll();
 
@@ -273,8 +282,18 @@ export class Sash extends EventEmitter implements Disposable {
     };
 
     const onPointerUp = (event: PointerEvent): void => {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+
       event.preventDefault();
       finish();
+    };
+
+    const onPointerCancel = (event: PointerEvent): void => {
+      if (event.pointerId === pointerId) {
+        finish();
+      }
     };
 
     // Detaches the drag before emitting "end", so the drag is torn down even
@@ -284,7 +303,7 @@ export class Sash extends EventEmitter implements Disposable {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", trackScroll);
       window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("pointercancel", onPointerCancel);
 
       if (this.el.hasPointerCapture?.(pointerId)) {
         this.el.releasePointerCapture(pointerId);
@@ -294,17 +313,19 @@ export class Sash extends EventEmitter implements Disposable {
       this.hoverDelayer.cancel();
 
       this.finishDrag = undefined;
+      this.dragPointerId = undefined;
 
       this.emit("end");
     };
 
     this.finishDrag = finish;
+    this.dragPointerId = pointerId;
 
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("scroll", trackScroll);
     window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", finish);
+    window.addEventListener("pointercancel", onPointerCancel);
   };
 
   /**

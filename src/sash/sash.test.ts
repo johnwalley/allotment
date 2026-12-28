@@ -47,6 +47,23 @@ describe("Sash", () => {
     return { sash, el, layoutProvider };
   }
 
+  function pointerEvent(
+    type: string,
+    pointerId: number,
+    clientX = 0,
+    clientY = 0,
+  ) {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      clientX,
+      clientY,
+    });
+
+    Object.defineProperty(event, "pointerId", { value: pointerId });
+
+    return event;
+  }
+
   test("dispose ends an in-progress drag", () => {
     const { sash, el } = createSash();
     const onChange = jest.fn();
@@ -104,6 +121,58 @@ describe("Sash", () => {
 
     expect(onStart).toHaveBeenCalledTimes(2);
     expect(onEnd).toHaveBeenCalledTimes(2);
+
+    sash.dispose();
+  });
+
+  test("ignores pointerdown from a second pointer during a drag", () => {
+    const { sash, el } = createSash();
+    const onStart = jest.fn();
+    const onEnd = jest.fn();
+    sash.on("start", onStart);
+    sash.on("end", onEnd);
+
+    el.dispatchEvent(pointerEvent("pointerdown", 1, 200, 200));
+    el.dispatchEvent(pointerEvent("pointerdown", 2, 200, 200));
+
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
+    expect(el.classList.contains("sash-active")).toBe(true);
+
+    window.dispatchEvent(pointerEvent("pointerup", 1, 200, 200));
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    sash.dispose();
+  });
+
+  test("ignores move, up and cancel events from another pointer", () => {
+    const { sash, el } = createSash();
+    const onChange = jest.fn();
+    const onEnd = jest.fn();
+    sash.on("change", onChange);
+    sash.on("end", onEnd);
+
+    el.dispatchEvent(pointerEvent("pointerdown", 1, 200, 200));
+    window.dispatchEvent(pointerEvent("pointermove", 2, 300, 200));
+    window.dispatchEvent(pointerEvent("pointerup", 2, 300, 200));
+    window.dispatchEvent(pointerEvent("pointercancel", 2));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onEnd).not.toHaveBeenCalled();
+    expect(el.classList.contains("sash-active")).toBe(true);
+
+    window.dispatchEvent(pointerEvent("pointermove", 1, 250, 200));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.lastCall![0]).toMatchObject({
+      startX: 200,
+      currentX: 250,
+      startY: 200,
+      currentY: 200,
+    });
+
+    window.dispatchEvent(pointerEvent("pointerup", 1, 250, 200));
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(el.classList.contains("sash-active")).toBe(false);
 
     sash.dispose();
   });
