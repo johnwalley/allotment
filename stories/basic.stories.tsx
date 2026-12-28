@@ -56,6 +56,18 @@ Horizontal.args = {
   vertical: false,
 };
 
+/** For checking by hand that the sash follows the pointer as the page scrolls. */
+export const ScrollablePage: StoryFn = () => (
+  <div style={{ paddingTop: "60vh", paddingBottom: "120vh" }}>
+    <div className={styles.container} style={{ height: "60vh" }}>
+      <Allotment vertical>
+        <Content />
+        <Content />
+      </Allotment>
+    </div>
+  </div>
+);
+
 export const PersistSizes: StoryFn<{ numViews: number; vertical: boolean }> = ({
   numViews,
   vertical,
