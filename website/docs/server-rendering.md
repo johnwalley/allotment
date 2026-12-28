@@ -8,7 +8,7 @@ description: Use Allotment with Next.js and other frameworks that render React o
 
 Allotment can be rendered on the server, but it can only size the panes in the browser, where it can measure its container. The server sends the content of the panes, and Allotment lays them out once React has hydrated the page.
 
-## Next.js App Router
+## Next.js
 
 Use Allotment in a Client Component, a file starting with `"use client"`:
 
@@ -31,6 +31,8 @@ export default function Layout() {
 ```
 
 You can then use `Layout` from any page, including a Server Component.
+
+The Pages Router works the same way, but doesn't need `"use client"`.
 
 ## Before the panes are sized
 
