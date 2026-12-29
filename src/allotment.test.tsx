@@ -1,4 +1,5 @@
 import React, { act } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, Root } from "react-dom/client";
 
 import { Allotment, AllotmentHandle } from "./index";
@@ -256,5 +257,101 @@ describe("Allotment", () => {
 
     expect(panes).toHaveLength(3);
     expect(panes[2].style.width).toBe("0px");
+  });
+
+  test("changing minSize on Allotment resizes children without a Pane", () => {
+    const render = (minSize?: number) =>
+      act(() => {
+        root.render(
+          <Allotment defaultSizes={[100, 500]} minSize={minSize}>
+            <div key="a" />
+            <div key="b" />
+          </Allotment>,
+        );
+      });
+
+    const widths = () =>
+      [...container.querySelectorAll<HTMLElement>(".split-view-view")].map(
+        (pane) => pane.style.width,
+      );
+
+    render();
+    resize(600, 400);
+    expect(widths()).toEqual(["100px", "500px"]);
+
+    render(250);
+    expect(widths()).toEqual(["250px", "350px"]);
+  });
+
+  test("onChange can remove a pane when changing limits resizes it", () => {
+    const sizes: number[][] = [];
+
+    function App({ minSize }: { minSize: number }) {
+      const [keys, setKeys] = React.useState(["a", "b", "c"]);
+
+      return (
+        <Allotment
+          defaultSizes={[100, 100, 400]}
+          minSize={minSize}
+          onChange={(next) => {
+            sizes.push(next);
+
+            if (next[0] === 150) {
+              flushSync(() => setKeys(["b", "c"]));
+            }
+          }}
+        >
+          {keys.map((key) => (
+            <Allotment.Pane key={key} className={`pane-${key}`}>
+              {key}
+            </Allotment.Pane>
+          ))}
+        </Allotment>
+      );
+    }
+
+    // React defers flushSync inside an effect, and warns about it
+    jest.spyOn(console, "error").mockImplementation(() => {});
+
+    act(() => root.render(<App minSize={50} />));
+    resize(600, 400);
+    sizes.length = 0;
+    act(() => root.render(<App minSize={150} />));
+
+    expect(sizes).toEqual([
+      [150, 150, 300],
+      [150, 450],
+    ]);
+    expect(layoutOf("b")).toEqual({ left: "0px", width: "150px" });
+    expect(layoutOf("c")).toEqual({ left: "150px", width: "450px" });
+  });
+
+  test("reset() uses the preferredSize of each pane after a reorder", () => {
+    const ref = React.createRef<AllotmentHandle>();
+
+    const render = (keys: string[]) =>
+      act(() => {
+        root.render(
+          <Allotment ref={ref} defaultSizes={[300, 300]}>
+            {keys.map((key) => (
+              <Allotment.Pane
+                key={key}
+                className={`pane-${key}`}
+                preferredSize={key === "a" ? 125 : undefined}
+              >
+                {key}
+              </Allotment.Pane>
+            ))}
+          </Allotment>,
+        );
+      });
+
+    render(["b", "a"]);
+    resize(600, 400);
+    render(["a", "b"]);
+    act(() => ref.current!.reset());
+
+    expect(layoutOf("b").width).toBe("475px");
+    expect(layoutOf("a").width).toBe("125px");
   });
 });
