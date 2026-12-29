@@ -200,4 +200,52 @@ test.describe("pointer capture", () => {
     expect(await takeEvents(page)).toEqual([]);
     await expectSizes(page, { a: 30, b: 570 });
   });
+
+  test("a second pointer cannot move or end a drag", async ({ page }) => {
+    await render(page, {
+      allotment: { defaultSizes: [200, 400] },
+      panes: [{ id: "a" }, { id: "b" }],
+    });
+    await expectSizes(page, { a: 200, b: 400 });
+
+    const drag = await grabSash(page);
+    await drag.move(50);
+    await expectSizes(page, { a: 250, b: 350 });
+    await takeEvents(page);
+
+    await page.evaluate(() => {
+      const sash = document.querySelector(".sash")!;
+      const dispatch = (
+        target: EventTarget,
+        type: string,
+        pointerId: number,
+        clientX = 300,
+      ) =>
+        target.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId,
+            clientX,
+            clientY: 300,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+
+      dispatch(sash, "pointerdown", 98765, 250);
+      dispatch(window, "pointermove", 98765, 400);
+      dispatch(window, "pointerup", 98765, 400);
+      dispatch(window, "pointercancel", 98765);
+    });
+
+    await expectSizes(page, { a: 250, b: 350 });
+    expect(await takeEvents(page)).toEqual([]);
+
+    await drag.move(100);
+    await expectSizes(page, { a: 300, b: 300 });
+    await drag.release();
+    expect((await takeEvents(page)).at(-1)).toEqual({
+      type: "dragEnd",
+      sizes: [300, 300],
+    });
+  });
 });
