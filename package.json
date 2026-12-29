@@ -73,7 +73,7 @@
     "@types/lodash.debounce": "4.0.9",
     "@types/react": "18.3.33",
     "@types/react-dom": "18.3.7",
-    "@typescript-eslint/parser": "8.78.0",
+    "@typescript-eslint/parser": "8.79.0",
     "@vscode/codicons": "0.0.45",
     "babel-jest": "29.7.0",
     "babel-loader": "10.1.1",
