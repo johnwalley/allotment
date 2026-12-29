@@ -95,7 +95,7 @@
     "rollup": "4.71.1",
     "rollup-plugin-postcss": "4.0.2",
     "storybook": "11.1.2",
-    "style-loader": "3.3.4",
+    "style-loader": "4.0.0",
     "ts-jest": "29.4.16",
     "ts-node": "10.9.2",
     "typescript": "5.9.3",
