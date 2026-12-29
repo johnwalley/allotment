@@ -4,9 +4,14 @@
   "description": "React split-pane component",
   "exports": {
     ".": {
-      "types": "./dist/types/src/index.d.ts",
-      "require": "./dist/legacy.js",
-      "import": "./dist/modern.mjs"
+      "import": {
+        "types": "./dist/types/src/index.d.mts",
+        "default": "./dist/modern.mjs"
+      },
+      "require": {
+        "types": "./dist/types/src/index.d.ts",
+        "default": "./dist/legacy.js"
+      }
     },
     "./dist/*": "./dist/*"
   },
@@ -40,7 +45,8 @@
     "dist/*.mjs",
     "dist/*.js",
     "dist/*.css",
-    "dist/types/src/**/*.d.ts"
+    "dist/types/src/**/*.d.ts",
+    "dist/types/src/**/*.d.mts"
   ],
   "dependencies": {
     "classnames": "^2.3.0",
@@ -110,7 +116,7 @@
   "scripts": {
     "build": "rollup -c && npm run build-types",
     "build-storybook": "storybook build",
-    "build-types": "tsc",
+    "build-types": "tsc && node scripts/build-esm-types.mjs",
     "prepare": "husky",
     "storybook": "storybook dev -p 6006",
     "test": "jest",
