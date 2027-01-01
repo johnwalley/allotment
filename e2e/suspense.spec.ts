@@ -163,6 +163,70 @@ test("fits a container that was resized while suspended", async ({ page }) => {
   await expectSizes(page, { a: 150, b: 50, c: 100 });
 });
 
+// The first pane stops at its minimum size when the container shrinks. It gets
+// its share back when the container grows, unless the panes have changed.
+for (const [name, defaultSizes, after, squeezed, grown] of [
+  [
+    "the same panes",
+    [200, 400],
+    ["a", "b"],
+    { a: 150, b: 150 },
+    { a: 200, b: 400 },
+  ],
+  [
+    "a pane added",
+    [200, 400],
+    ["a", "b", "c"],
+    { a: 150, b: 100, c: 50 },
+    { a: 300, b: 200, c: 100 },
+  ],
+  [
+    "a pane removed",
+    [200, 300, 100],
+    ["a", "b"],
+    { a: 150, b: 150 },
+    { a: 300, b: 300 },
+  ],
+] as const) {
+  for (const suspends of [false, true]) {
+    test(`a squeezed container can grow back with ${name} ${
+      suspends ? "while suspended" : "without suspending"
+    }`, async ({ page }) => {
+      const config = (
+        ids: readonly string[],
+        width: number,
+      ): FixtureConfig => ({
+        allotment: { defaultSizes: [...defaultSizes] },
+        panes: ids.map((id) => (id === "a" ? { id, minSize: 150 } : { id })),
+        width,
+      });
+      const before = ["a", "b", "c"].slice(0, defaultSizes.length);
+
+      await render(page, config(before, 600));
+      await expectSizes(
+        page,
+        Object.fromEntries(
+          before.map((id, index) => [id, defaultSizes[index]]),
+        ),
+      );
+      await render(page, config(before, 300));
+      await expect
+        .poll(() => page.locator(".split-view-view").first().boundingBox())
+        .toMatchObject({ width: 150 });
+
+      if (suspends) {
+        await suspendAndResume(page, config(before, 300), config(after, 300));
+      } else {
+        await render(page, config(after, 300));
+      }
+      await expectSizes(page, squeezed);
+
+      await render(page, config(after, 600));
+      await expectSizes(page, grown);
+    });
+  }
+}
+
 test("suspending during a drag ends the drag", async ({ page }) => {
   await render(page, threePanes);
   await expectSizes(page, { a: 200, b: 200, c: 200 });
