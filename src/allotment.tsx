@@ -237,9 +237,6 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
             previousKeys.current = childrenArray.map(
               (child) => child.key as string,
             );
-            previousVisible.current = previousKeys.current.map(
-              (key) => splitViewPropsRef.current.get(key)?.visible,
-            );
           } else {
             console.warn(
               `Expected ${defaultSizes.length} children based on defaultSizes but found ${splitViewViewRef.current.size}`,
@@ -444,12 +441,16 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           const index = keys.findIndex((key) => key === updateKey);
 
           if (props && isPaneProps(props)) {
-            if (props.visible !== undefined) {
-              if (
-                splitViewRef.current?.isViewVisible(index) !== props.visible
-              ) {
-                splitViewRef.current?.setViewVisible(index, props.visible);
-              }
+            // The user may have snapped the pane closed or open since `visible`
+            // was last applied, so only apply it again if it has changed
+            const previousIndex = previousKeys.current.indexOf(updateKey);
+
+            if (
+              props.visible !== undefined &&
+              props.visible !== previousVisible.current[previousIndex] &&
+              props.visible !== splitViewRef.current?.isViewVisible(index)
+            ) {
+              splitViewRef.current?.setViewVisible(index, props.visible);
             }
           }
         }

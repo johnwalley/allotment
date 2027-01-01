@@ -217,3 +217,69 @@ test("hiding a pane while removing another during a drag isn't reported", async 
     (await takeEvents(page)).filter(({ type }) => type === "visibleChange"),
   ).toEqual([]);
 });
+
+test("a pane that snaps closed stays closed when rendered during the drag", async ({
+  page,
+}) => {
+  const config = {
+    allotment: { defaultSizes: [200, 400] },
+    panes: [snapPane("a"), { id: "b" }],
+  };
+
+  await render(page, config);
+  await expectSizes(page, { a: 200, b: 400 });
+  await takeEvents(page);
+
+  const drag = await grabSash(page);
+  await drag.move(-180);
+  await expectSizes(page, { a: 0, b: 600 });
+  await render(page, config);
+  await expectSizes(page, { a: 0, b: 600 });
+
+  await drag.release();
+  await expectSizes(page, { a: 0, b: 600 });
+  expect(await takeDragEndEvents(page)).toEqual([
+    { type: "visibleChange", index: 0, visible: false, pane: "a" },
+    { type: "dragEnd", sizes: [0, 600] },
+  ]);
+});
+
+test("visible is only applied again when it changes", async ({ page }) => {
+  const config = (visible: boolean) => ({
+    allotment: { defaultSizes: [200, 400] },
+    panes: [{ ...snapPane("a"), visible }, { id: "b" }],
+    visibleChangeHandler: null,
+  });
+
+  await render(page, config(true));
+  await expectSizes(page, { a: 200, b: 400 });
+  await dragSash(page, -180);
+  await expectSizes(page, { a: 0, b: 600 });
+
+  await render(page, config(true));
+  await expectSizes(page, { a: 0, b: 600 });
+
+  await render(page, config(false));
+  await expectSizes(page, { a: 0, b: 600 });
+  await render(page, config(true));
+  await expectSizes(page, { a: 200, b: 400 });
+});
+
+test("a change to visible is applied when panes are also reordered", async ({
+  page,
+}) => {
+  const allotment = { defaultSizes: [300, 300] };
+
+  await render(page, {
+    allotment,
+    panes: [snapPane("a"), { ...snapPane("b"), visible: false }],
+  });
+  await expectSizes(page, { a: 600, b: 0 });
+
+  // The values of visible are the same by position, but not by pane
+  await render(page, {
+    allotment,
+    panes: [snapPane("b"), { ...snapPane("a"), visible: false }],
+  });
+  await expectSizes(page, { b: 600, a: 0 });
+});
