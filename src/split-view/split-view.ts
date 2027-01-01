@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import clamp from "lodash.clamp";
 
 import styles from "../allotment.module.css";

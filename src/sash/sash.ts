@@ -1,4 +1,4 @@
-import EventEmitter from "eventemitter3";
+import { EventEmitter } from "eventemitter3";
 import debounce from "lodash.debounce";
 
 import { Disposable } from "../helpers/disposable";
