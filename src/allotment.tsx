@@ -570,16 +570,32 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
               return React.cloneElement(child as React.ReactElement, {
                 key: key,
                 ref: (el: HTMLElement | null) => {
-                  const ref = (child as any).ref;
+                  // React 19 passes refs as props; reading element.ref warns.
+                  const isReact19 = parseInt(React.version, 10) >= 19;
+                  const ref: React.Ref<HTMLElement> | undefined = isReact19
+                    ? (child.props as { ref?: React.Ref<HTMLElement> }).ref
+                    : (child as any).ref;
 
-                  if (ref) {
-                    ref.current = el;
+                  let cleanup: unknown;
+                  if (typeof ref === "function") {
+                    cleanup = ref(el);
+                  } else if (ref) {
+                    (
+                      ref as React.MutableRefObject<HTMLElement | null>
+                    ).current = el;
                   }
 
                   if (el) {
                     splitViewViewRef.current.set(key, el);
                   } else {
                     splitViewViewRef.current.delete(key);
+                  }
+
+                  if (isReact19 && el && typeof cleanup === "function") {
+                    return () => {
+                      cleanup();
+                      splitViewViewRef.current.delete(key);
+                    };
                   }
                 },
               });
