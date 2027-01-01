@@ -77,4 +77,4 @@ function DragOrResize() {
 
 If your app renders on the server, `localStorage` isn't available there. `defaultSizes` is only read when `Allotment` mounts, so render the component that reads the saved sizes on the client only. See [Rendering on the client only](server-rendering.md#rendering-on-the-client-only).
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--persist-sizes)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--persist-sizes)

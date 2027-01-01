@@ -187,4 +187,4 @@ If you'd rather the user scrolled, put `Allotment` in an element with a fixed mi
 
 Resizing a pane moves space between the panes, but doesn't change the total width, so the scrolling area stays the same size.
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--preferred-size)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--preferred-size)

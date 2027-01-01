@@ -52,4 +52,4 @@ function Panes() {
 }
 ```
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--closable)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--closable)

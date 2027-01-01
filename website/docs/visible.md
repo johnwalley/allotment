@@ -111,4 +111,4 @@ function AnimatedSidebar() {
 }
 ```
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--visible)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--visible)

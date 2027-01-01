@@ -60,4 +60,4 @@ function CustomReset() {
 }
 ```
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--reset)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--reset)

@@ -237,4 +237,4 @@ To leave a gap between panes, like `gap` in CSS grid, turn off the separator and
 
 The selectors only match panes that are visible, so a hidden pane doesn't leave a gap of its own. If the first or last pane is hidden, the pane next to it keeps its padding at the edge. They use `>` so that nested `Allotment` components aren't affected. For `vertical` panes, pad the top and bottom instead.
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--configure-sash)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--configure-sash)
