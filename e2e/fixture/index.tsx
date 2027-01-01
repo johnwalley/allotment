@@ -5,6 +5,8 @@ import {
   PointerEvent,
   StrictMode,
   Suspense,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { flushSync } from "react-dom";
@@ -33,6 +35,8 @@ export interface FixtureConfig {
   visibleChangeHandler?: string | null;
   /** Remove a pane as soon as it's hidden, before `onVisibleChange` returns. */
   removeHiddenPanes?: boolean;
+  /** Remove this pane, by id, the first time `onChange` is called with a pane. */
+  removeOnChange?: string;
   /** Height of the content above the split view. */
   spaceBefore?: number;
   /**
@@ -48,6 +52,14 @@ export interface FixtureConfig {
   suspended?: boolean;
   /** Render a component in the last pane that loads the first time it's used. */
   lazyContent?: boolean;
+  /** Render another split view, split the other way, in the first pane. */
+  nested?: { panes: PaneConfig[] };
+  /**
+   * Render as an app normally does, instead of synchronously, and keep the page
+   * busy for long enough that the browser paints right after React has updated
+   * the page.
+   */
+  concurrent?: boolean;
 }
 
 export type FixtureEvent =
@@ -67,6 +79,8 @@ declare global {
     renderFixture: (config: FixtureConfig) => void;
     /** Callbacks called by the split view, in order. */
     fixtureEvents: FixtureEvent[];
+    /** The size each pane had the first time it was painted, by id. */
+    firstPaint: Record<string, { width: number; height: number }>;
   }
 }
 
@@ -87,12 +101,44 @@ const LazyContent = lazy(
     ),
 );
 
+/** Records the size of the pane it's in when that is first painted. */
+function PaintProbe({ id }: { id: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    // The browser measures for this at the end of a frame, after it has called
+    // resize observers, so this is the size that is painted
+    const observer = new IntersectionObserver(([entry]) => {
+      const { width, height } = entry.boundingClientRect;
+      window.firstPaint[id] = { width, height };
+      observer.disconnect();
+    });
+    observer.observe(ref.current!.closest(".split-view-view")!);
+
+    return () => observer.disconnect();
+  }, [id]);
+
+  return <span ref={ref} />;
+}
+
+function KeepBusy(): null {
+  useLayoutEffect(() => {
+    const end = performance.now() + 50;
+    while (performance.now() < end);
+  }, []);
+
+  return null;
+}
+
 function Fixture({ config }: { config: FixtureConfig }) {
   const {
     allotment,
+    concurrent,
     lazyContent,
+    nested,
     panes: allPanes,
     removeHiddenPanes = false,
+    removeOnChange,
     spaceBefore = 0,
     spaceAfter = 0,
     suspended,
@@ -103,9 +149,11 @@ function Fixture({ config }: { config: FixtureConfig }) {
   const [firstPaneSize, setFirstPaneSize] = useState(0);
   const [visibility, setVisibility] = useState<Record<string, boolean>>({});
 
-  const panes = removeHiddenPanes
-    ? allPanes.filter(({ id }) => visibility[id] !== false)
-    : allPanes;
+  const panes =
+    removeHiddenPanes || removeOnChange
+      ? allPanes.filter(({ id }) => visibility[id] !== false)
+      : allPanes;
+  const firstPane = panes[0]?.id;
   const lastPane = panes[panes.length - 1]?.id;
 
   const onVisibleChange = (index: number, visible: boolean) => {
@@ -129,6 +177,7 @@ function Fixture({ config }: { config: FixtureConfig }) {
 
   return (
     <>
+      {concurrent && <KeepBusy />}
       <div style={{ height: spaceBefore }} />
       <div
         data-testid="container"
@@ -139,6 +188,15 @@ function Fixture({ config }: { config: FixtureConfig }) {
           onDragStart={(sizes) => log({ type: "dragStart", sizes })}
           onChange={(sizes) => {
             log({ type: "change", sizes });
+            if (removeOnChange && sizes.length > 0) {
+              flushSync(() =>
+                setVisibility((prev) =>
+                  prev[removeOnChange] === false
+                    ? prev
+                    : { ...prev, [removeOnChange]: false },
+                ),
+              );
+            }
             // Only when needed: rendering during a drag passes `visible` again,
             // which reopens a pane that has just snapped closed
             if (spaceAfter === "first-pane") {
@@ -164,6 +222,16 @@ function Fixture({ config }: { config: FixtureConfig }) {
                 onPointerMove={stopPointerEvents ? stopPropagation : undefined}
                 onPointerUp={stopPointerEvents ? stopPropagation : undefined}
               >
+                <PaintProbe id={id} />
+                {id === firstPane && nested && (
+                  <Allotment vertical={!allotment?.vertical}>
+                    {nested.panes.map(({ id, ...props }) => (
+                      <Allotment.Pane key={id} {...props}>
+                        <PaintProbe id={id} />
+                      </Allotment.Pane>
+                    ))}
+                  </Allotment>
+                )}
                 {id === lastPane && suspended && <Suspend />}
                 {id === lastPane && lazyContent && <LazyContent />}
               </div>
@@ -183,16 +251,22 @@ function Fixture({ config }: { config: FixtureConfig }) {
 const root = createRoot(document.getElementById("root")!);
 
 window.fixtureEvents = [];
+window.firstPaint = {};
 window.renderFixture = (config) => {
   const Mode = config.strict ? StrictMode : Fragment;
 
-  flushSync(() =>
+  const update = () =>
     root.render(
       <Mode>
         <Suspense fallback="Loading">
           <Fixture config={config} />
         </Suspense>
       </Mode>,
-    ),
-  );
+    );
+
+  if (config.concurrent) {
+    update();
+  } else {
+    flushSync(update);
+  }
 };

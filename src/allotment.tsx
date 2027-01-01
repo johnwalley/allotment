@@ -8,14 +8,13 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
 } from "react";
-import { useResizeObserver } from "usehooks-ts";
 
 import styles from "./allotment.module.css";
 import { warnIfUnstyled } from "./helpers/check-styles";
 import { isIOS } from "./helpers/platform";
 import useIsomorphicLayoutEffect from "./helpers/use-isomorphic-layout-effect";
+import { useResizeObserver } from "./helpers/use-resize-observer";
 import { LayoutService } from "./layout-service";
 import { PaneView } from "./pane-view";
 import { Orientation, setGlobalSashSize } from "./sash";
@@ -169,7 +168,10 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
     const onResetRef = useRef(onReset);
     const onVisibleChangeRef = useRef(onVisibleChange);
 
-    const [dimensionsInitialized, setDimensionsInitialized] = useState(false);
+    /** Whether the panes have been laid out in a container with a size */
+    const hasLayout = useRef(false);
+    /** Applies the panes from the last render to the split view */
+    const updatePanesRef = useRef(() => {});
 
     if (process.env.NODE_ENV !== "production" && sizes) {
       console.warn(
@@ -217,9 +219,7 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       // the split view by then, but the refs keep their values. If it had been
       // laid out, recreate it as it was, and let the effect below apply any
       // changes to the panes since.
-      const previousSplitView = dimensionsInitialized
-        ? splitViewRef.current
-        : null;
+      const previousSplitView = hasLayout.current ? splitViewRef.current : null;
 
       let initialSizes: SplitViewDescriptor["views"][number]["size"][] = [];
 
@@ -355,10 +355,11 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
     }, []);
 
     /**
-     * Add, remove or update views as children change
+     * Add, remove or update views as children change. Until the container has a
+     * size, this is left to the resize observer below.
      */
     useIsomorphicLayoutEffect(() => {
-      if (dimensionsInitialized) {
+      const updatePanes = () => {
         const keys = childrenArray.map((child) => child.key as string);
         const panes = [...previousKeys.current];
 
@@ -495,8 +496,14 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
         previousVisible.current = keys.map(
           (key) => splitViewPropsRef.current.get(key)?.visible,
         );
+      };
+
+      updatePanesRef.current = updatePanes;
+
+      if (hasLayout.current) {
+        updatePanes();
       }
-    }, [childrenArray, dimensionsInitialized, maxSize, minSize, snap]);
+    }, [childrenArray, maxSize, minSize, snap]);
 
     // Keep the callbacks up to date. This has to come after the effect above:
     // removing a pane ends any drag in progress, which should call the callbacks
@@ -512,15 +519,22 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
       }
     }, [onChange, onDragEnd, onDragStart, onReset, onVisibleChange]);
 
-    useResizeObserver({
-      ref: containerRef,
-      onResize: ({ width, height }) => {
-        if (width && height) {
-          splitViewRef.current?.layout(vertical ? height : width);
-          layoutService.current.setSize(vertical ? height : width);
-          setDimensionsInitialized(true);
+    useResizeObserver(containerRef, ({ width, height }) => {
+      if (width && height) {
+        splitViewRef.current?.layout(vertical ? height : width);
+        layoutService.current.setSize(vertical ? height : width);
+
+        if (!hasLayout.current) {
+          // Do this here rather than by setting state. React could wait to
+          // render that until after the browser has painted the split view
+          // without its panes. `onChange` may synchronously render different
+          // panes, so it has to wait until these are done.
+          splitViewRef.current?.batchChanges(() => {
+            updatePanesRef.current();
+            hasLayout.current = true;
+          });
         }
-      },
+      }
     });
 
     useEffect(() => {
