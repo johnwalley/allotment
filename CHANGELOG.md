@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.21.0](https://github.com/johnwalley/allotment/compare/v1.20.6...v1.21.0) (2027-01-01)
+
+
+### Features
+
+* warn in development when the stylesheet is missing ([#1001](https://github.com/johnwalley/allotment/issues/1001)) ([87f257d](https://github.com/johnwalley/allotment/commit/87f257d9feb5ed37642ef7fdb49687122cd29ccf))
+
+
+### Bug Fixes
+
+* follow wheel scrolling while dragging a sash ([#946](https://github.com/johnwalley/allotment/issues/946)) ([22a03aa](https://github.com/johnwalley/allotment/commit/22a03aa3d075df48b2b369cb60b17478a8bd8dc5))
+* keep pane sizes consistent on reset ([#944](https://github.com/johnwalley/allotment/issues/944)) ([7bfcbc0](https://github.com/johnwalley/allotment/commit/7bfcbc070aa4764bbb1ad3177fe0156ac400cd3c))
+* keep panes working after Suspense and in StrictMode ([#982](https://github.com/johnwalley/allotment/issues/982)) ([a23dcfe](https://github.com/johnwalley/allotment/commit/a23dcfedee9cd69daee0487c3daf912e417b6ea6))
+* keep preferredSize={0} when creating panes ([#940](https://github.com/johnwalley/allotment/issues/940)) ([9668caa](https://github.com/johnwalley/allotment/commit/9668caaf39295fdbd7768802e868efefbd56a0d5)), closes [#911](https://github.com/johnwalley/allotment/issues/911)
+* put types first in package.json exports ([#966](https://github.com/johnwalley/allotment/issues/966)) ([6f02d27](https://github.com/johnwalley/allotment/commit/6f02d27f180073c7ffb02b124c0ff60fe44bd41e)), closes [#957](https://github.com/johnwalley/allotment/issues/957)
+* use client coordinates for sash dragging ([#887](https://github.com/johnwalley/allotment/issues/887)) ([5ef0e57](https://github.com/johnwalley/allotment/commit/5ef0e5750d8401a01967f63883a2f3235a38f9e4))
+* use the current panes and onVisibleChange after a drag ([#981](https://github.com/johnwalley/allotment/issues/981)) ([e62b74b](https://github.com/johnwalley/allotment/commit/e62b74b35d2fe6d7a3e945fd934e6e88e0884313))
+
 ## [1.20.6](https://github.com/johnwalley/allotment/compare/v1.20.5...v1.20.6) (2026-10-12)
 
 
