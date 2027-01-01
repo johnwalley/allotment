@@ -131,7 +131,7 @@ const config = {
               },
               {
                 label: "Storybook",
-                href: "https://allotment-storybook.netlify.app",
+                href: "https://allotment-storybook.mulberryhousesoftware.com",
               },
               {
                 label: "Changelog",

@@ -29,4 +29,4 @@ Put an `Allotment` inside a pane to build more complex layouts, such as an edito
 
 The panel has `snap` set, so dragging it below half its minimum size collapses it. Drag the edge back up to restore it.
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--nested)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--nested)

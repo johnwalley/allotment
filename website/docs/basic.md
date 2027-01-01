@@ -70,4 +70,4 @@ Panes don't scroll by themselves. If the content can be larger than the pane, wr
 </div>
 ```
 
-[Open in Storybook](https://allotment-storybook.netlify.app/?path=/story/basic--horizontal)
+[Open in Storybook](https://allotment-storybook.mulberryhousesoftware.com/?path=/story/basic--horizontal)
