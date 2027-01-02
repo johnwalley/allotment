@@ -24,6 +24,8 @@ lib-cov
 # Playwright output and test fixture bundle
 e2e/.results
 e2e/fixture/dist
+package-test/.app
+package-test/.results
 
 # Coverage directory used by tools like istanbul
 coverage

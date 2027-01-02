@@ -42,6 +42,28 @@ jobs:
           path: e2e/.results
           include-hidden-files: true
 
+  package:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        react: [17, 18, 19]
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:package
+        env:
+          REACT_VERSION: ${{ matrix.react }}
+
   website:
     runs-on: ubuntu-latest
 
