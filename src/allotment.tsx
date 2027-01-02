@@ -458,14 +458,11 @@ const Allotment = forwardRef<AllotmentHandle, AllotmentProps>(
           const props = splitViewPropsRef.current.get(updateKey);
           const index = keys.findIndex((key) => key === updateKey);
 
-          if (props && isPaneProps(props)) {
-            if (
-              props.preferredSize !== undefined &&
-              views.current[index].preferredSize !== props.preferredSize
-            ) {
-              views.current[index].preferredSize = props.preferredSize;
-            }
+          views.current[index].preferredSize = hasPreferredSize(props)
+            ? props.preferredSize
+            : undefined;
 
+          if (props && isPaneProps(props)) {
             let sizeChanged = false;
 
             if (

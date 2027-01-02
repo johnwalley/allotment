@@ -57,12 +57,18 @@ export class PaneView implements View {
 
   private layoutService: LayoutService;
   private layoutStrategy: Layout;
+  private _preferredSize: number | string | undefined;
 
   get preferredSize(): number | undefined {
     return this.layoutStrategy.getPreferredSize();
   }
 
   set preferredSize(preferredSize: number | string | undefined) {
+    if (preferredSize === this._preferredSize) {
+      return;
+    }
+
+    this._preferredSize = preferredSize;
     this.layoutStrategy = this.createLayout(preferredSize);
   }
 
@@ -103,6 +109,7 @@ export class PaneView implements View {
         ? options.maximumSize
         : Number.POSITIVE_INFINITY;
 
+    this._preferredSize = options.preferredSize;
     this.layoutStrategy = this.createLayout(options.preferredSize);
 
     this.priority = options.priority ?? LayoutPriority.Normal;
