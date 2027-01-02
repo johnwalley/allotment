@@ -25,6 +25,8 @@ npm install
 | `npm run storybook`       | Start Storybook at http://localhost:6006 to try changes |
 | `npm test`                | Run the Jest test suite                                 |
 | `npm run test:e2e`        | Run the browser tests                                   |
+| `npm run lint`            | Run ESLint                                              |
+| `npm run format:check`    | Check formatting with Prettier                          |
 | `npm run build`           | Build the library and type declarations into `dist/`    |
 | `npm run build-storybook` | Build a static version of Storybook                     |
 
@@ -55,7 +57,7 @@ If your change affects the API, please update the relevant page in `website/docs
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change, adding or updating tests where it makes sense.
-3. Check that `npm run build`, `npm test` and `npm run test:e2e` pass. CI runs all three on every pull request.
+3. Check that `npm run lint`, `npm run format:check`, `npm run build`, `npm test` and `npm run test:e2e` pass. CI runs all of them on every pull request.
 4. Open a pull request describing the change and the motivation for it.
 
 A pre-commit hook formats staged files with Prettier and runs ESLint on TypeScript files.
